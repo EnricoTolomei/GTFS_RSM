@@ -55,6 +55,15 @@ namespace AtacFeed
             cityDefaults = LoadCityDefaults();
             comboCitta.Items.AddRange(cityDefaults.Keys.OrderBy(x => x).ToArray());
             comboCitta.Items.Add("Personalizzato");
+
+            string cityConfigDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Config", "GTFS_Static");
+            string[] fleetDetailsCities = cityDefaults
+                .Where(kvp => !string.IsNullOrWhiteSpace(kvp.Value.UrlDettagliVettura) ||
+                    File.Exists(Path.Combine(cityConfigDirectory, $"DettagliVettura_{kvp.Key}.csv")))
+                .Select(kvp => kvp.Key)
+                .OrderBy(city => city)
+                .ToArray();
+            comboCittaCsvFlotta.Items.AddRange(fleetDetailsCities);
             
             urlVehicle.TextChanged += UrlVehicle_TextChanged;
             urlTrip.TextChanged += UrlTrip_TextChanged;
@@ -69,6 +78,15 @@ namespace AtacFeed
             var selectedCity = comboCitta.SelectedItem as string;
             if (string.IsNullOrWhiteSpace(selectedCity) || selectedCity.Equals("Personalizzato", StringComparison.OrdinalIgnoreCase))
             {
+                isApplyingCityDefaults = true;
+                try
+                {
+                checkDettagliVettura.Checked = false;
+                }
+                finally
+                {
+                    isApplyingCityDefaults = false;
+                }
                 UpdateCityVehicleDetailsDownloadSettings();
                 return;
             }
@@ -79,6 +97,9 @@ namespace AtacFeed
             isApplyingCityDefaults = true;
             try
             {
+                if (comboCittaCsvFlotta.Items.Contains(selectedCity))
+                    comboCittaCsvFlotta.SelectedItem = selectedCity;
+
                 urlVehicle.Text = defaults.UrlVehicle;
                 urlTrip.Text = defaults.UrlTrip;
                 urlAlert.Text = defaults.UrlAlert;
@@ -99,12 +120,14 @@ namespace AtacFeed
 
         private void UpdateCityVehicleDetailsDownloadSettings()
         {
-            string selectedCity = comboCitta.SelectedItem?.ToString();
-            UpdateBox.CityName = selectedCity;
+            string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
+            UpdateBox.CityName = detailsCity;
+            checkDettagliVettura.Enabled = comboCittaCsvFlotta.Items.Count > 0;
+            comboCittaCsvFlotta.Enabled = checkDettagliVettura.Checked && comboCittaCsvFlotta.Items.Count > 0;
 
             if (!checkDettagliVettura.Checked ||
-                string.IsNullOrWhiteSpace(selectedCity) ||
-                !cityDefaults.TryGetValue(selectedCity, out var defaults))
+                string.IsNullOrWhiteSpace(detailsCity) ||
+                !cityDefaults.TryGetValue(detailsCity, out var defaults))
             {
                 UpdateBox.UrlDettagliVettura = null;
                 return;
@@ -113,28 +136,46 @@ namespace AtacFeed
             UpdateBox.UrlDettagliVettura = defaults.UrlDettagliVettura;
         }
 
+        private void SetProviderToCustom()
+        {
+            if (isApplyingCityDefaults)
+                return;
+
+            if (comboCitta.SelectedItem != null &&
+                !string.Equals(comboCitta.SelectedItem.ToString(), "Personalizzato", StringComparison.OrdinalIgnoreCase))
+                comboCitta.SelectedItem = "Personalizzato";
+
+            if (checkDettagliVettura.Checked)
+                checkDettagliVettura.Checked = false;
+
+            UpdateCityVehicleDetailsDownloadSettings();
+        }
+
+        private void ComboCittaCsvFlotta_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
+            _feedManager.ConfigureVehicleDetails(checkDettagliVettura.Checked ? detailsCity : "");
+            UpdateCityVehicleDetailsDownloadSettings();
+        }
+
         private void UrlVehicle_TextChanged(object sender, EventArgs e)
         {
-            if (!isApplyingCityDefaults && comboCitta.SelectedItem != null)
-                comboCitta.SelectedItem = "Personalizzato";
+            SetProviderToCustom();
         }
 
         private void UrlTrip_TextChanged(object sender, EventArgs e)
         {
-            if (!isApplyingCityDefaults && comboCitta.SelectedItem != null)
-                comboCitta.SelectedItem = "Personalizzato";
+            SetProviderToCustom();
         }
 
         private void UrlAlert_TextChanged(object sender, EventArgs e)
         {
-            if (!isApplyingCityDefaults && comboCitta.SelectedItem != null)
-                comboCitta.SelectedItem = "Personalizzato";
+            SetProviderToCustom();
         }
 
         private void UrlVehicleRiserva_TextChanged(object sender, EventArgs e)
         {
-            if (!isApplyingCityDefaults && comboCitta.SelectedItem != null)
-                comboCitta.SelectedItem = "Personalizzato";
+            SetProviderToCustom();
         }
 
         private void SetSelectedCityFromCurrentUrls()
@@ -145,12 +186,26 @@ namespace AtacFeed
                     kvp.Value.UrlAlert == urlAlert.Text &&
                     kvp.Value.UrlVehicleRiserva == urlVehicleRiserva.Text &&
                     kvp.Value.UrlGTFSStatico == urlGTFS_Statico.Text &&
-                    kvp.Value.UrlMD5GTFSStatico == urlMD5_GTFS_Statico.Text &&
-                    kvp.Value.DettagliVettura == checkDettagliVettura.Checked)
+                    kvp.Value.UrlMD5GTFSStatico == urlMD5_GTFS_Statico.Text)
                 .Select(kvp => kvp.Key)
                 .FirstOrDefault();
 
             comboCitta.SelectedItem = matchingCity ?? "Personalizzato";
+        }
+
+        private void RestoreFleetDetailsCitySelection()
+        {
+            string savedCity = Properties.Settings.Default.CittaCsvFlotta;
+            if (!comboCittaCsvFlotta.Items.Contains(savedCity))
+            {
+                string providerCity = comboCitta.SelectedItem as string;
+                savedCity = comboCittaCsvFlotta.Items.Contains(providerCity)
+                    ? providerCity
+                    : comboCittaCsvFlotta.Items.Cast<string>().FirstOrDefault();
+            }
+
+            if (savedCity != null)
+                comboCittaCsvFlotta.SelectedItem = savedCity;
         }
 
         private string fileName;
@@ -696,6 +751,7 @@ namespace AtacFeed
             urlTrip.Text = Properties.Settings.Default.UrlTrip;
             urlAlert.Text = Properties.Settings.Default.UrlAlert;
             SetSelectedCityFromCurrentUrls();
+            RestoreFleetDetailsCitySelection();
             checkTripDuplicati.Checked = Properties.Settings.Default.Duplicati;
             checkTripVuoti.Checked = Properties.Settings.Default.Vuote;
             checkCSV.Checked = Properties.Settings.Default.SalvaCSV;
@@ -717,7 +773,13 @@ namespace AtacFeed
             checkAnomalieGTFS.Checked = Properties.Settings.Default.CheckAnomalie;
             checkSovraffollamento.Checked = Properties.Settings.Default.CheckSovraffollamento;
             checkMD5.Checked = Properties.Settings.Default.CheckMD5;
-            checkDettagliVettura.Checked = Properties.Settings.Default.CheckDettagliVettura;
+            bool isCustomProvider = string.Equals(
+                comboCitta.SelectedItem as string,
+                "Personalizzato",
+                StringComparison.OrdinalIgnoreCase);
+            checkDettagliVettura.Checked = !isCustomProvider &&
+                comboCittaCsvFlotta.Items.Count > 0 &&
+                Properties.Settings.Default.CheckDettagliVettura;
             UpdateCityVehicleDetailsDownloadSettings();
             checkTuttoPercorso.Visible = Properties.Settings.Default.ExtraSetting;
             checkResetSempre.Visible = Properties.Settings.Default.ExtraSetting;
@@ -736,9 +798,9 @@ namespace AtacFeed
 
         private FeedConfigurationDto LeggiFileConfigurazione()
         {
-            string selectedCity = comboCitta.SelectedItem?.ToString();
+            string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
             FeedConfigurationDto configuration = _feedManager.LoadConfiguration(
-                suffixDettagliVettura: checkDettagliVettura.Checked ? selectedCity : "");
+                suffixDettagliVettura: checkDettagliVettura.Checked ? detailsCity : "");
             UpdateBox.ExistNewerGTFS = false;
             UpdateBox.ExistNewerCSV = false;
             UpdateBox.ExistNewerVersion = false;
@@ -897,6 +959,8 @@ namespace AtacFeed
             Properties.Settings.Default.CheckSovraffollamento = checkSovraffollamento.Checked;
             Properties.Settings.Default.CheckMD5 = checkMD5.Checked;
             Properties.Settings.Default.CheckDettagliVettura = checkDettagliVettura.Checked;
+            if (comboCittaCsvFlotta.SelectedItem != null)
+                Properties.Settings.Default.CittaCsvFlotta = comboCittaCsvFlotta.SelectedItem.ToString();
             Properties.Settings.Default.Save();
 
             // Applica le impostazioni rilevanti al manager (export/serializzazione)
@@ -1152,27 +1216,40 @@ namespace AtacFeed
         }
         #endregion
 
+        private void InvalidateUpdateStatus()
+        {
+            UpdateBox.ExistNewerGTFS = false;
+            UpdateBox.ExistNewerCSV = false;
+            UpdateBox.ExistNewerVersion = false;
+            UpdateBox.NewCSVDownloaded = false;
+            UpdateBox.NewGTFSDownloaded = false;
+        }
         private void UrlMD5_GTFS_Statico_TextChanged(object sender, EventArgs e)
         {
-            if (!isApplyingCityDefaults && comboCitta.SelectedItem != null)
-                comboCitta.SelectedItem = "Personalizzato";
-
+            SetProviderToCustom();
+            string oldUrlMD5 = UpdateBox.UrlMD5;
             UpdateBox.UrlMD5 = urlMD5_GTFS_Statico.Text;
+            if (!string.Equals(oldUrlMD5, UpdateBox.UrlMD5, StringComparison.OrdinalIgnoreCase))
+            {
+                InvalidateUpdateStatus();
+            }
         }
 
         private void UrlGTFS_Statico_TextChanged(object sender, EventArgs e)
         {
-            if (!isApplyingCityDefaults && comboCitta.SelectedItem != null)
-                comboCitta.SelectedItem = "Personalizzato";
-
+            SetProviderToCustom();
+            string oldUrlGTFS = UpdateBox.UrlGTFS;
             UpdateBox.UrlGTFS = urlGTFS_Statico.Text;
+            if (!string.Equals(oldUrlGTFS, UpdateBox.UrlGTFS, StringComparison.OrdinalIgnoreCase))
+            {
+                InvalidateUpdateStatus();
+            }
         }
 
         private void CheckDettagliVettura_CheckedChanged(object sender, EventArgs e)
         {
-            string selectedCity = comboCitta.SelectedItem?.ToString();
-            bool isConfiguredCity = !string.IsNullOrWhiteSpace(selectedCity) && cityDefaults.ContainsKey(selectedCity);
-            _feedManager.ConfigureVehicleDetails(checkDettagliVettura.Checked && isConfiguredCity ? selectedCity : "");
+            string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
+            _feedManager.ConfigureVehicleDetails(checkDettagliVettura.Checked ? detailsCity : "");
             UpdateCityVehicleDetailsDownloadSettings();
         }
 

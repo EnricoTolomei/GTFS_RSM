@@ -12,11 +12,51 @@
   "Torino": {
     "UrlVehicle": "https://percorsieorari.gtt.to.it/das_gtfsrt/vehicle_position.aspx",
     "UrlTrip": "",
-    "UrlAlert": "",
+    "UrlAlert": "https://percorsieorari.gtt.to.it/das_gtfsrt/alerts.aspx",
     "UrlVehicleRiserva": "",
-    "UrlGTFSStatico": "https://proxy.busone.app/gtt/gtfs.zip",
-    "UrlMD5GTFSStatico": "https://www.vbb.de/fileadmin/user_upload/VBB_GTFS.zip.md5",
+    "UrlGTFSStatico": "https://www.gtt.to.it/open_data/gtt_gtfs.zip",
+    "UrlMD5GTFSStatico": "",
     "UrlDettagliVettura": "",
     "DettagliVettura": false
-  }
+  },
+  //"Oslo": {
+  //  "UrlVehicle": "https://api.entur.io/realtime/v1/gtfs-rt/vehicle-positions?datasource=RUT",
+  //  "UrlTrip": "https://api.entur.io/realtime/v1/gtfs-rt/trip-updates?datasource=RUT",
+  //  "UrlAlert": "https://api.entur.io/realtime/v1/gtfs-rt/alerts?datasource=RUT",
+  //  "UrlVehicleRiserva": "",
+  //  "UrlGTFSStatico": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_rut-aggregated-gtfs.zip",
+  //  "UrlMD5GTFSStatico": "",
+  //  "UrlDettagliVettura": "",
+  //  "DettagliVettura": false
+  //},
+  //"Berlino": {
+  //  "UrlVehicle": "",
+  //  "UrlTrip": "https://production.gtfsrt.vbb.de/data",
+  //  "UrlAlert": "",
+  //  "UrlVehicleRiserva": "",
+  //  "UrlGTFSStatico": "https://www.vbb.de/vbbgtfs",
+  //  "UrlMD5GTFSStatico": "",
+  //  "UrlDettagliVettura": "",
+  //  "DettagliVettura": false
+  //},
+  //"Varsavia": {
+  //  "UrlVehicle": "https://mkuran.pl/gtfs/warsaw/vehicles.pb",
+  //  "UrlTrip": "",
+  //  "UrlAlert": "https://mkuran.pl/gtfs/warsaw/alerts.pb",
+  //  "UrlVehicleRiserva": "",
+  //  "UrlGTFSStatico": "https://mkuran.pl/gtfs/warsaw.zip",
+  //  "UrlMD5GTFSStatico": "",
+  //  "UrlDettagliVettura": "",
+  //  "DettagliVettura": false
+  //},
+  //"PaesiBassi": {
+  //  "UrlVehicle": "https://gtfs.ovapi.nl/nl/vehiclePositions.pb",
+  //  "UrlTrip": "https://gtfs.ovapi.nl/nl/tripUpdates.pb",
+  //  "UrlAlert": "https://gtfs.ovapi.nl/nl/alerts.pb",
+  //  "UrlVehicleRiserva": "",
+  //  "UrlGTFSStatico": "https://gtfs.ovapi.nl/nl/gtfs-nl.zip",
+  //  "UrlMD5GTFSStatico": "",
+  //  "UrlDettagliVettura": "",
+  //  "DettagliVettura": false
+  //}
 }

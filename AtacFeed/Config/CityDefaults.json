@@ -16,9 +16,9 @@
     "UrlVehicleRiserva": "",
     "UrlGTFSStatico": "https://www.gtt.to.it/open_data/gtt_gtfs.zip",
     "UrlMD5GTFSStatico": "",
-    "UrlDettagliVettura": "",
-    "DettagliVettura": false
-  },
+    "UrlDettagliVettura": "https://raw.githubusercontent.com/EnricoTolomei/GTFS_RSM/master/AtacFeed/Config/GTFS_Static/DettagliVettura_Torino.csv",
+    "DettagliVettura": true
+  }
   //"Oslo": {
   //  "UrlVehicle": "https://api.entur.io/realtime/v1/gtfs-rt/vehicle-positions?datasource=RUT",
   //  "UrlTrip": "https://api.entur.io/realtime/v1/gtfs-rt/trip-updates?datasource=RUT",

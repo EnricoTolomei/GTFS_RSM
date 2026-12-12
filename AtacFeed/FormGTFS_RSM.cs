@@ -1,6 +1,5 @@
 using AtacFeed.Properties;
 using FastMember;
-using GTFS.Entities;
 using Newtonsoft.Json;
 using ScottPlot;
 using System;
@@ -10,7 +9,6 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Net;
 using System.Reflection;
 using System.Text;
 using System.Threading;
@@ -24,7 +22,6 @@ namespace AtacFeed
     {
         private Dictionary<string, CityDefaults> cityDefaults;
         private bool isApplyingCityDefaults;
-
         private sealed class CityDefaults
         {
             public string UrlVehicle { get; set; }
@@ -36,24 +33,22 @@ namespace AtacFeed
             public string UrlDettagliVettura { get; set; }
             public bool? DettagliVettura { get; set; }
         }
-
         private static Dictionary<string, CityDefaults> LoadCityDefaults()
         {
             string configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Config", "CityDefaults.json");
             if (!File.Exists(configPath))
             {
-                return new Dictionary<string, CityDefaults>(StringComparer.OrdinalIgnoreCase);
+                return new Dictionary<string, CityDefaults>(StringComparer.OrdinalIgnoreCase);                
             }
 
             string json = File.ReadAllText(configPath);
             var defaults = JsonConvert.DeserializeObject<Dictionary<string, CityDefaults>>(json);
-            return defaults ?? new Dictionary<string, CityDefaults>(StringComparer.OrdinalIgnoreCase);
+            return defaults ?? new Dictionary<string, CityDefaults>(StringComparer.OrdinalIgnoreCase);            
         }
-
         private void InitializeCitySelector()
         {
             cityDefaults = LoadCityDefaults();
-            comboCitta.Items.AddRange(cityDefaults.Keys.OrderBy(x => x).ToArray());
+            comboCitta.Items.AddRange(cityDefaults.Keys.ToArray());
             comboCitta.Items.Add("Personalizzato");
 
             string cityConfigDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Config", "GTFS_Static");
@@ -64,7 +59,11 @@ namespace AtacFeed
                 .OrderBy(city => city)
                 .ToArray();
             comboCittaCsvFlotta.Items.AddRange(fleetDetailsCities);
-            
+            if (File.Exists(Path.Combine(cityConfigDirectory, "DettagliVettura_Personalizzato.csv")))
+            {
+                comboCittaCsvFlotta.Items.Add("Personalizzato");
+            }
+
             urlVehicle.TextChanged += UrlVehicle_TextChanged;
             urlTrip.TextChanged += UrlTrip_TextChanged;
             urlAlert.TextChanged += UrlAlert_TextChanged;
@@ -72,7 +71,6 @@ namespace AtacFeed
             urlGTFS_Statico.TextChanged += UrlGTFS_Statico_TextChanged;
             urlMD5_GTFS_Statico.TextChanged += UrlMD5_GTFS_Statico_TextChanged;            
         }
-
         private void ComboCitta_SelectedIndexChanged(object sender, EventArgs e)
         {
             var selectedCity = comboCitta.SelectedItem as string;
@@ -92,13 +90,17 @@ namespace AtacFeed
             }
 
             if (!cityDefaults.TryGetValue(selectedCity, out var defaults))
+            {
                 return;
+            }
 
             isApplyingCityDefaults = true;
             try
             {
                 if (comboCittaCsvFlotta.Items.Contains(selectedCity))
+                {
                     comboCittaCsvFlotta.SelectedItem = selectedCity;
+                }
 
                 urlVehicle.Text = defaults.UrlVehicle;
                 urlTrip.Text = defaults.UrlTrip;
@@ -117,13 +119,20 @@ namespace AtacFeed
             UpdateBox.UrlMD5 = urlMD5_GTFS_Statico.Text;
             UpdateCityVehicleDetailsDownloadSettings();
         }
-
         private void UpdateCityVehicleDetailsDownloadSettings()
         {
             string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
-            UpdateBox.CityName = detailsCity;
+            bool isPersonalizzato = string.Equals(detailsCity, "Personalizzato", StringComparison.OrdinalIgnoreCase);
+            UpdateBox.CityName = isPersonalizzato ? null : detailsCity;
+            buttonCaricaDettagliPersonalizzati.Enabled = isPersonalizzato && checkDettagliVettura.Checked;
             checkDettagliVettura.Enabled = comboCittaCsvFlotta.Items.Count > 0;
             comboCittaCsvFlotta.Enabled = checkDettagliVettura.Checked && comboCittaCsvFlotta.Items.Count > 0;
+
+            if (string.Equals(detailsCity, "Personalizzato", StringComparison.OrdinalIgnoreCase))
+            {
+                UpdateBox.UrlDettagliVettura = null;
+                return;
+            }
 
             if (!checkDettagliVettura.Checked ||
                 string.IsNullOrWhiteSpace(detailsCity) ||
@@ -135,49 +144,152 @@ namespace AtacFeed
 
             UpdateBox.UrlDettagliVettura = defaults.UrlDettagliVettura;
         }
-
         private void SetProviderToCustom()
         {
             if (isApplyingCityDefaults)
+            {
                 return;
+            }
 
-            if (comboCitta.SelectedItem != null &&
-                !string.Equals(comboCitta.SelectedItem.ToString(), "Personalizzato", StringComparison.OrdinalIgnoreCase))
+            if (comboCitta.SelectedItem != null && !string.Equals(comboCitta.SelectedItem.ToString(), "Personalizzato", StringComparison.OrdinalIgnoreCase))
+            {
                 comboCitta.SelectedItem = "Personalizzato";
+            }
 
             if (checkDettagliVettura.Checked)
+            {
                 checkDettagliVettura.Checked = false;
+            }
 
             UpdateCityVehicleDetailsDownloadSettings();
         }
-
         private void ComboCittaCsvFlotta_SelectedIndexChanged(object sender, EventArgs e)
         {
             string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
             _feedManager.ConfigureVehicleDetails(checkDettagliVettura.Checked ? detailsCity : "");
             UpdateCityVehicleDetailsDownloadSettings();
+            labelHelpDettagli.Text = checkDettagliVettura.Checked ? GetFleetDetailsDescription(detailsCity) : "Dettagli vettura disabilitati";
         }
 
+        private static string GetFleetDetailsDescription(string detailsCity)
+        {
+            return string.Equals(detailsCity, "Personalizzato", StringComparison.OrdinalIgnoreCase)
+                ? "Si usa il file DettagliVettura_Personalizzato.csv"
+                : $"Si usa il file DettagliVettura_{detailsCity}.csv";
+        }
+
+        private void ButtonCaricaDettagliPersonalizzati_Click(object sender, EventArgs e)
+        {
+            using (var dialog = new OpenFileDialog
+            {
+                Title = "Seleziona il CSV dei dettagli flotta",
+                Filter = "File CSV (*.csv)|*.csv|Tutti i file (*.*)|*.*",
+                CheckFileExists = true,
+                Multiselect = false
+            })
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                {
+                    return;
+                }
+
+                string destinationDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Config", "GTFS_Static");
+                string destinationPath = Path.Combine(destinationDirectory, "DettagliVettura_Personalizzato.csv");
+                string temporaryPath = destinationPath + ".new";
+
+                try
+                {
+                    ValidateFleetDetailsCsv(dialog.FileName);
+                    Directory.CreateDirectory(destinationDirectory);
+                    File.Copy(dialog.FileName, temporaryPath, true);
+                    ValidateFleetDetailsCsv(temporaryPath);
+                    if (File.Exists(destinationPath))
+                    {
+                        File.Replace(temporaryPath, destinationPath, null);
+                    }
+                    else
+                    {
+                        File.Move(temporaryPath, destinationPath);
+                    }
+
+                    if (!comboCittaCsvFlotta.Items.Contains("Personalizzato"))
+                    {
+                        comboCittaCsvFlotta.Items.Add("Personalizzato");
+                    }
+
+                    comboCittaCsvFlotta.SelectedItem = "Personalizzato";
+                    checkDettagliVettura.Checked = true;
+                    _feedManager.ConfigureVehicleDetails("Personalizzato");
+                    labelHelpDettagli.Text = GetFleetDetailsDescription("Personalizzato");
+                    Properties.Settings.Default.CittaCsvFlotta = "Personalizzato";
+                    Properties.Settings.Default.CheckDettagliVettura = true;
+                    Properties.Settings.Default.Save();
+                    MessageBox.Show(this, "CSV personalizzato caricato correttamente.", "Dettagli flotta", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    if (File.Exists(temporaryPath))
+                    {
+                        File.Delete(temporaryPath);
+                    }
+
+                    Log.Warning(ex, "Importazione CSV dettagli flotta personalizzato non riuscita");
+                    MessageBox.Show(this, $"Impossibile caricare il CSV selezionato: {ex.Message}", "CSV non valido", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private static void ValidateFleetDetailsCsv(string filePath)
+        {
+            using (var reader = new StreamReader(filePath))
+            using (var csv = new CsvHelper.CsvReader(reader, new CsvHelper.Configuration.CsvConfiguration(CultureInfo.InvariantCulture)
+            {
+                Delimiter = ";",
+                HeaderValidated = null,
+                MissingFieldFound = null,
+                TrimOptions = CsvHelper.Configuration.TrimOptions.Trim,
+                PrepareHeaderForMatch = args => args.Header.Trim(),
+                AllowComments = true
+            }))
+            {
+                if (!csv.Read() || !csv.ReadHeader())
+                {
+                    throw new InvalidDataException("Il CSV non contiene un'intestazione valida.");
+                }
+
+                string[] requiredHeaders = { "Gestore", "Matricola", "TipoMezzoTrasporto" };
+                string[] headers = csv.HeaderRecord ?? Array.Empty<string>();
+                string[] missingHeaders = requiredHeaders
+                    .Where(required => !headers.Contains(required, StringComparer.OrdinalIgnoreCase))
+                    .ToArray();
+                if (missingHeaders.Length > 0)
+                {
+                    throw new InvalidDataException($"Colonne obbligatorie mancanti: {string.Join(", ", missingHeaders)}.");
+                }
+
+                var records = csv.GetRecords<DettagliVettura>().ToList();
+                if (records.Count == 0)
+                {
+                    throw new InvalidDataException("Il CSV non contiene righe di dettaglio.");
+                }
+            }
+        }
         private void UrlVehicle_TextChanged(object sender, EventArgs e)
         {
             SetProviderToCustom();
         }
-
         private void UrlTrip_TextChanged(object sender, EventArgs e)
         {
             SetProviderToCustom();
         }
-
         private void UrlAlert_TextChanged(object sender, EventArgs e)
         {
             SetProviderToCustom();
         }
-
         private void UrlVehicleRiserva_TextChanged(object sender, EventArgs e)
         {
             SetProviderToCustom();
         }
-
         private void SetSelectedCityFromCurrentUrls()
         {
             var matchingCity = cityDefaults
@@ -192,7 +304,6 @@ namespace AtacFeed
 
             comboCitta.SelectedItem = matchingCity ?? "Personalizzato";
         }
-
         private void RestoreFleetDetailsCitySelection()
         {
             string savedCity = Properties.Settings.Default.CittaCsvFlotta;
@@ -205,19 +316,20 @@ namespace AtacFeed
             }
 
             if (savedCity != null)
+            {
                 comboCittaCsvFlotta.SelectedItem = savedCity;
+            }
         }
-
         private string fileName;
-
         private DateTime? _lastProcessedFeedTimestamp;
         private FeedMonitorSnapshot _currentSnapshot;
         private FeedConfigurationDto _currentConfiguration;
+        private string _validatedStaticGtfsUrl;
+        private bool _monitoraggioInPausa;
+        private bool _operazioniPreliminariInCorso;
         // Sostituiti i due manager con la facade
         private readonly FeedGTFSManager _feedManager = new FeedGTFSManager();
-
         private readonly UpdateBox UpdateBox = new UpdateBox();
-
         public FormGTFS_RSM()
         {            
             InitializeComponent();
@@ -227,7 +339,9 @@ namespace AtacFeed
             _feedManager.SnapshotUpdated += (s, e) =>
             {
                 if (IsHandleCreated && !IsDisposed)
+                {
                     BeginInvoke(new Action(() => UpdateUI(e.Snapshot)));
+                }
             };
             
             _feedManager.ErrorOccurred += (s, ex) =>
@@ -251,6 +365,7 @@ namespace AtacFeed
             _feedManager.VehicleReadStarted += (s, args) =>
             {
                 if (IsHandleCreated)
+                {
                     BeginInvoke(new Action(() =>
                     {
                         // mostrare stato nella statusbar / label
@@ -266,11 +381,13 @@ namespace AtacFeed
                             imgUrl2.Image = null;
                         }
                     }));
+                }
             };
 
             _feedManager.VehicleReadCompleted += (s, args) =>
             {
                 if (IsHandleCreated)
+                {
                     BeginInvoke(new Action(() =>
                     {
                         if (args.Success)
@@ -311,31 +428,34 @@ namespace AtacFeed
                         }
 
                     }));
+                }
             };
 
             _feedManager.VehicleElabStarted += (s, args) =>
             {
                 if (IsHandleCreated)
+                {
                     BeginInvoke(new Action(() =>
                     {
                         //textBox1.Text += $"{Environment.NewLine} Inizio ELABORAZIONE FEED{Environment.NewLine}";
                         pictureBox1.Image = Resources.processing;
                     }));
-
+                }
             };
 
             _feedManager.VehicleElabCompleted += (s, args) =>
             {
                 if (IsHandleCreated)
+                {
                     BeginInvoke(new Action(() =>
                     {
                         //textBox1.Text += $"{Environment.NewLine} FINE  ELABORAZIONE FEED {Environment.NewLine}";
                         pictureBox1.Image = null;
 
                     }));
+                }
             };
         }
-
         public void UpdateUI(FeedMonitorSnapshot snapshot)
         {
             if (snapshot == null)
@@ -361,11 +481,15 @@ namespace AtacFeed
                 }
 
                 if (snapshot.CodiceFeedVeicoli != 0)
+                {
                     return;
+                }
 
                 if (snapshot.UltimoFeed.HasValue && _lastProcessedFeedTimestamp.HasValue &&
                     snapshot.UltimoFeed.Value == _lastProcessedFeedTimestamp.Value)
+                {
                     return;
+                }
 
                 PopulateUIFromSnapshot(snapshot);
             }
@@ -375,7 +499,6 @@ namespace AtacFeed
                 Log.Error(ex, "Errore durante la visualizzazione dello snapshot del feed");
             }
         }
-
         private void PopulateUIFromSnapshot(FeedMonitorSnapshot snapshot)
         {
             DateTime lastDataFeed = snapshot.UltimoFeed.GetValueOrDefault();
@@ -384,7 +507,10 @@ namespace AtacFeed
             {
                 var added = new StringBuilder();
                 foreach (VehicleSnapshotDto vehicle in snapshot.VeicoliAggiunti)
+                {
                     added.AppendFormat("{0} - {1} rilevata alle {2:HH:mm:ss}{3}", vehicle.IdVettura, vehicle.Matricola, lastDataFeed, Environment.NewLine);
+                }
+
                 textBox3.AppendText(added.ToString());
             }
 
@@ -392,7 +518,10 @@ namespace AtacFeed
             {
                 var removed = new StringBuilder();
                 foreach (VehicleSnapshotDto vehicle in snapshot.VeicoliRimossi)
+                {
                     removed.AppendFormat("{0} - {1} NON rilevata alle {2:HH:mm:ss}{3}", vehicle.IdVettura, vehicle.Matricola, lastDataFeed, Environment.NewLine);
+                }
+
                 textBox4.AppendText(removed.ToString());
             }
 
@@ -401,28 +530,30 @@ namespace AtacFeed
 
             labelTotaleRighe.Text = snapshot.TotaleRighe.ToString();
             labelTotaleIdVettura.Text = snapshot.TotaleIdVettura.ToString();
-            labelTotaleMatricola.Text = snapshot.TotaleMatricola.ToString();
-            labelTotaleMatricolaATAC.Text = snapshot.TotaleMatricolaAtac.ToString();
-            labelTotaleMatricolaTPL.Text = snapshot.TotaleMatricolaTpl.ToString();
+            labelTotaleMatricola.Text = snapshot.TotaleMatricole.ToString();
+            labelTotaleMatricolaATAC.Text = snapshot.TotaleMatricoleGestorePrincipale.ToString();
+            labelTotaleMatricolaTPL.Text = snapshot.TotaleMatricoleAltriGestori.ToString();
 
             FeedStatisticsDto statistics = snapshot.Statistiche ?? new FeedStatisticsDto();
-            labelBusAtac.Text = statistics.RilevatoBusAtac.ToString();
-            labelTramAtac.Text = statistics.RilevatoTramAtac.ToString();
-            labelFilobusAtac.Text = statistics.RilevatoFilobusAtac.ToString();
+            labelBusAtac.Text = statistics.RilevatoBusGestorePrincipale.ToString();
+            labelTramAtac.Text = statistics.RilevatoTramGestorePrincipale.ToString();
+            labelFilobusAtac.Text = statistics.RilevatoFilobusGestorePrincipale.ToString();
             labelMiniBusEleAtac.Text = statistics.RilevatoMinibusElettrici.ToString();
             labelFurgoncinoAtac.Text = statistics.RilevatoFurgoncini.ToString();
             labelFerroAtac.Text = statistics.RilevatoFerro.ToString();
-            labelAltroAtac.Text = statistics.RilevatoAltroAtac.ToString();
-            labelBusTPL.Text = statistics.RilevatoBusTpl.ToString();
-            labelPullmanTPL.Text = statistics.RilevatoPullmanTpl.ToString();
-            labelAltroTpl.Text = statistics.RilevatoAltroTpl.ToString();
+            labelAltroAtac.Text = statistics.RilevatoAltroGestorePrincipale.ToString();
+            labelBusTPL.Text = statistics.RilevatoBusAltroGestore.ToString();
+            labelPullmanTPL.Text = statistics.RilevatoPullmanAltroGestore.ToString();
+            labelAltroTpl.Text = statistics.RilevatoAltroAltroGestore.ToString();
 
             extendedVehicleInfoBindingSource.DataSource = CreateDataTable(snapshot.VeicoliAggregati);
             advancedDataGridView1.DataSource = extendedVehicleInfoBindingSource;
 
             IEnumerable<VehicleSnapshotDto> currentVehicles = snapshot.VeicoliAttuali ?? new List<VehicleSnapshotDto>();
             if (string.IsNullOrEmpty(bindingSourceAttuale.Sort))
+            {
                 currentVehicles = currentVehicles.OrderBy(vehicle => vehicle.Linea?.Length).ThenBy(vehicle => vehicle.Linea);
+            }
 
             bindingSourceAttuale.DataSource = CreateDataTable(currentVehicles);
             advancedDataGridView2.DataSource = bindingSourceAttuale;
@@ -435,29 +566,37 @@ namespace AtacFeed
                 serviceText.AppendLine();
                 serviceText.AppendFormat("{0} - {1}{2}", agencyGroup.Key, agencyGroup.Sum(service => service.Numero), Environment.NewLine);
                 foreach (ServiceStatisticDto service in agencyGroup)
+                {
                     serviceText.AppendFormat("    {0}\t{1}{2}", service.Servizio, service.Numero, Environment.NewLine);
+                }
             }
             textBox1.AppendText(serviceText.ToString());
 
-            labelTPL.Text = snapshot.TotaleVettureTpl.ToString();
-            labelAtac.Text = snapshot.TotaleVettureAtac.ToString();
+            labelTPL.Text = snapshot.TotaleVettureAltriGestori.ToString();
+            labelAtac.Text = snapshot.TotaleVettureGestorePrincipale.ToString();
             labelTot.Text = snapshot.TotaleVetture.ToString();
-            labelPonderatiATAC.Text = Math.Round(snapshot.PonderateAtac).ToString();
-            labelPonderatiTPL.Text = Math.Round(snapshot.PonderateTpl).ToString();
+            labelPonderatiATAC.Text = Math.Round(snapshot.PonderateGestorePrincipale).ToString();
+            labelPonderatiTPL.Text = Math.Round(snapshot.PonderateAltriGestori).ToString();
 
             if (string.IsNullOrEmpty(fileName))
+            {
                 fileName = string.Format("Feed_{0:yyyy-MM-dd (HH_mm_ss)}", lastDataFeed);
+            }
 
             dataGridViolazioni.DataSource = snapshot.ViolazioniMonitoraggio;
             if (tabMainForm.SelectedTab == tabMonitoraggio)
+            {
                 Colora();
+            }
 
             foreach (AlertRuleGroupDto alert in snapshot.GruppiAlert ?? new List<AlertRuleGroupDto>())
             {
                 TabPage page = tabMainForm.TabPages[alert.Nome];
                 DataGridView grid = page?.Controls[alert.Nome] as DataGridView;
                 if (grid == null)
+                {
                     continue;
+                }
 
                 grid.DataSource = checkBoxStorico.Checked
                     ? alert.ViolazioniStoriche.ToList()
@@ -467,30 +606,36 @@ namespace AtacFeed
             AggiornaScottPlot(snapshot.PuntiGrafico);
             _lastProcessedFeedTimestamp = snapshot.UltimoFeed;
         }
-
         private static DataTable CreateDataTable<T>(IEnumerable<T> rows)
         {
             var table = new DataTable();
             if (rows == null)
+            {
                 return table;
+            }
 
             using (var reader = ObjectReader.Create(rows))
+            {
                 table.Load(reader);
+            }
 
             return table;
         }
-
         private void RenderFeedIssues(IEnumerable<FeedIssueDto> issues)
         {
             if (issues == null)
+            {
                 return;
+            }
 
             var missingRoutes = issues
                 .Where(issue => issue.Categoria == "Linea non presente nel GTFS statico")
                 .Select(issue => issue.Messaggio)
                 .ToList();
             if (missingRoutes.Count > 0)
+            {
                 textBox2.AppendText($"Le seguenti linee {string.Join(", ", missingRoutes)}{Environment.NewLine} NON sono riportate nel file statico routes.txt{Environment.NewLine}{Environment.NewLine}");
+            }
 
             foreach (FeedIssueDto issue in issues.Where(issue => issue.Categoria != "Linea non presente nel GTFS statico"))
             {
@@ -499,11 +644,12 @@ namespace AtacFeed
                 AppendColoredLine(textBox2, $"{issue.Categoria}: {issue.Messaggio}{detail}", color);
             }
         }
-
         private void RenderAnomalies(IEnumerable<VehicleAnomalyDto> anomalies)
         {
             if (anomalies == null)
+            {
                 return;
+            }
 
             foreach (var category in anomalies.GroupBy(anomaly => anomaly.Categoria))
             {
@@ -512,7 +658,9 @@ namespace AtacFeed
                 {
                     string message = $"Matricola {anomaly.Matricola} Linea {anomaly.Linea} Fermata {anomaly.Fermata}";
                     if (category.Key == "Percorso anomalo")
+                    {
                         message += $" => 'balzo' di {anomaly.Delta}";
+                    }
 
                     Color color = category.Key == "Percorso anomalo"
                         ? (anomaly.Delta < 0 ? Color.OrangeRed : Color.DarkOrange)
@@ -522,7 +670,6 @@ namespace AtacFeed
                 textBox2.AppendText(Environment.NewLine);
             }
         }
-
         private static void AppendColoredLine(RichTextBox textBox, string text, Color color, bool bold = false)
         {
             string line = text + Environment.NewLine;
@@ -531,15 +678,19 @@ namespace AtacFeed
             textBox.Select(start, line.Length);
             textBox.SelectionColor = color;
             if (bold)
+            {
                 textBox.SelectionFont = new Font(textBox.SelectionFont, FontStyle.Bold);
+            }
+
             textBox.SelectionIndent = 10;
             textBox.Select(textBox.TextLength, 0);
         }
-
-        private void RestartFile()
+        private void RestartFile(bool reloadStaticConfiguration = false)
         {
             ResetUI();
             fileName = string.Empty;
+            _validatedStaticGtfsUrl = null;
+            _monitoraggioInPausa = false;
             _feedManager.Reset();
             _currentSnapshot = _feedManager.GetSnapshot();
             _lastProcessedFeedTimestamp = null;
@@ -548,7 +699,16 @@ namespace AtacFeed
             lblOraLettura.Text = "--";
 
             FeedConfigurationDto configuration;
-            if (UpdateBox.NewCSVDownloaded || UpdateBox.NewGTFSDownloaded)
+            if (reloadStaticConfiguration)
+            {
+                string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
+                configuration = _feedManager.ReloadStaticConfiguration(checkDettagliVettura.Checked ? detailsCity : "");
+                AggiornaStatisticheGtfsStatico(configuration);
+                UpdateBox.NewCSVDownloaded = false;
+                UpdateBox.NewGTFSDownloaded = false;
+                ApplicaRegoleMonitoraggio(configuration);
+            }
+            else if (UpdateBox.NewCSVDownloaded || UpdateBox.NewGTFSDownloaded)
             {
                 configuration = LeggiFileConfigurazione();
                 ApplicaRegoleMonitoraggio(configuration);
@@ -558,7 +718,7 @@ namespace AtacFeed
                 configuration = _feedManager.ReloadAlertConfiguration(
                     Path.Combine("Config", "Regole_Alert"),
                     Path.Combine("Config", "CriterioMediaPonderata.txt"));
-            _currentConfiguration = configuration;
+                _currentConfiguration = configuration;
             }
             ApplicaRegoleAlert(configuration);
 
@@ -577,9 +737,7 @@ namespace AtacFeed
             plotTPL.Reset();
             plotAtac.Reset();
         }
-
-
-        private void ButtonPlayPause_Click(object sender, EventArgs e)
+        private async void ButtonPlayPause_Click(object sender, EventArgs e)
         {
             if (!checkCSV.Checked && !checkXlsx.Checked)
             {
@@ -612,7 +770,7 @@ namespace AtacFeed
                         urlVehicleRiserva: urlVehicleRiserva.Text,
                         urlAlert: urlAlert.Text,
                         filtroLinea: filtroLinea,
-                        filtroTripVuoti = true,
+                        filtroTripVuoti: filtroTripVuoti,
                         filtroTuttoPercorso: filtroTuttoPercorso,
                         raggruppalineaRegola: raggruppalineaRegola,
                         nonRaggruppare: nonRaggruppare,
@@ -620,27 +778,148 @@ namespace AtacFeed
             }
             else if (!_feedManager.IsMonitoring && deltaMilliSec > 0)
             {
+                string staticGtfsUrl = urlGTFS_Statico.Text.Trim();
+                if (_operazioniPreliminariInCorso)
+                {
+                    return;
+                }
+
+                bool isResume = _monitoraggioInPausa &&
+                    string.Equals(_validatedStaticGtfsUrl, staticGtfsUrl, StringComparison.OrdinalIgnoreCase);
+                if (!isResume)
+                {
+                    _operazioniPreliminariInCorso = true;
+                    buttonPlayPause.Enabled = false;
+                    try
+                    {
+                        if (!await PrepareStaticGtfsForMonitoringAsync(staticGtfsUrl))
+                        {
+                            return;
+                        }
+                    }
+                    finally
+                    {
+                        _operazioniPreliminariInCorso = false;
+                        buttonPlayPause.Enabled = true;
+                    }
+                }
+
                 minuti.Enabled = false;
                 secondi.Enabled = false;
                 _feedManager.StartAutoRefresh(urlVehicle.Text, urlVehicleRiserva.Text, urlAlert.Text, filtroLinea, filtroTripVuoti, filtroTuttoPercorso, raggruppalineaRegola, nonRaggruppare, deltaMilliSec, forzaResetACquisizione);
                 buttonPlayPause.BackgroundImage = Resources.pause;
                 comboLineaMonitorata.Enabled = false;
                 buttonResetRegole.Enabled = false;
+                _monitoraggioInPausa = false;
                 Log.Information("Acquisizione attiva");
+                //buttonStop.Enabled = true;
+                //buttonStop.BackgroundImage = Resources.stop;                
             }
             else
             {
                 minuti.Enabled = true;
                 secondi.Enabled = true;
                 _feedManager.StopAutoRefresh();
-                buttonPlayPause.BackgroundImage = Resources.play;
                 comboLineaMonitorata.Enabled = true;
                 buttonResetRegole.Enabled = true;
                 if (deltaMilliSec > 0)
                 {
+                    _monitoraggioInPausa = true;
                     Log.Information("Acquisizione in pausa");
                 }
             }
+            UI_IdleOrMonitoring();
+        }
+        private async Task<bool> PrepareStaticGtfsForMonitoringAsync(string staticGtfsUrl)
+        {
+            textBox1.AppendText($"Operazioni preliminari in corso....{Environment.NewLine}");
+
+            if (!_feedManager.ValidateStaticConfiguration(staticGtfsUrl, out string errorMessage))
+            {
+                textBox1.AppendText($"GTFS statico mancante o non coerente. Download del GTFS della città selezionata in corso....{Environment.NewLine}");
+                UpdateBox.UrlGTFS = staticGtfsUrl;
+                if (!await UpdateBox.DownloadGTFSForMonitoring())
+                {
+                    textBox1.AppendText($"Download del GTFS non riuscito: {errorMessage}{Environment.NewLine}Monitoraggio non avviato.{Environment.NewLine}");
+                    return false;
+                }
+
+                try
+                {
+                    string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
+                    FeedConfigurationDto configuration = _feedManager.ReloadStaticConfiguration(
+                        checkDettagliVettura.Checked ? detailsCity : "");
+                    AggiornaStatisticheGtfsStatico(configuration);
+                    UpdateBox.NewGTFSDownloaded = false;
+                    ApplicaRegoleMonitoraggio(configuration);
+                    ApplicaRegoleAlert(configuration);
+                }
+                catch (Exception ex)
+                {
+                    textBox1.AppendText($"Il GTFS scaricato non è valido: {ex.Message}{Environment.NewLine}Monitoraggio non avviato.{Environment.NewLine}");
+                    return false;
+                }
+
+                if (!_feedManager.ValidateStaticConfiguration(staticGtfsUrl, out errorMessage))
+                {
+                    textBox1.AppendText($"Il GTFS scaricato non è coerente: {errorMessage}{Environment.NewLine}Monitoraggio non avviato.{Environment.NewLine}");
+                    return false;
+                }
+            }
+
+            UpdateBox.UrlGTFS = staticGtfsUrl;
+            UpdateBox.UrlMD5 = urlMD5_GTFS_Statico.Text.Trim();
+            bool? updateAvailable = await UpdateBox.IsGTFSUpdateAvailableAsync();
+            if (updateAvailable == true)
+            {
+                textBox1.AppendText($"È disponibile una versione più recente del GTFS. Download dell'ultima versione in corso....{Environment.NewLine}");
+                if (!await UpdateBox.DownloadGTFSForMonitoring())
+                {
+                    textBox1.AppendText($"Download del GTFS non riuscito. Monitoraggio non avviato.{Environment.NewLine}");
+                    return false;
+                }
+
+                try
+                {
+                    string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
+                    FeedConfigurationDto configuration = _feedManager.ReloadStaticConfiguration(
+                        checkDettagliVettura.Checked ? detailsCity : "");
+                    AggiornaStatisticheGtfsStatico(configuration);
+                    UpdateBox.NewGTFSDownloaded = false;
+                    ApplicaRegoleMonitoraggio(configuration);
+                    ApplicaRegoleAlert(configuration);
+                }
+                catch (Exception ex)
+                {
+                    textBox1.AppendText($"Il GTFS scaricato non è valido: {ex.Message}{Environment.NewLine}Monitoraggio non avviato.{Environment.NewLine}");
+                    return false;
+                }
+
+                if (!_feedManager.ValidateStaticConfiguration(staticGtfsUrl, out errorMessage))
+                {
+                    textBox1.AppendText($"Il GTFS scaricato non è valido: {errorMessage}{Environment.NewLine}");
+                    return false;
+                }
+            }
+            else if (!updateAvailable.HasValue && !string.IsNullOrWhiteSpace(UpdateBox.UrlMD5))
+            {
+                textBox1.AppendText($"Impossibile verificare l'aggiornamento del GTFS. Si procede con la versione locale coerente.{Environment.NewLine}");
+            }
+            else if (!updateAvailable.HasValue)
+            {
+                textBox1.AppendText($"Aggiornamento GTFS non verificabile: URL MD5 non configurato. Si procede con il GTFS coerente disponibile.{Environment.NewLine}");
+            }
+
+            if (_currentConfiguration == null)
+            {
+                textBox1.AppendText($"Configurazione delle statistiche GTFS statico non disponibile. Monitoraggio non avviato.{Environment.NewLine}");
+                return false;
+            }
+
+            AggiornaStatisticheGtfsStatico(_currentConfiguration);
+            _validatedStaticGtfsUrl = staticGtfsUrl;
+            textBox1.AppendText($"Operazioni preliminari completate.{Environment.NewLine}");
+            return true;
         }
 
         // campi aggiuntivi per evitare render duplicati
@@ -650,7 +929,10 @@ namespace AtacFeed
         private void AggiornaScottPlot(IEnumerable<MonitorChartPointDto> points)
         {
             var graf = points?.ToList();
-            if (graf == null || graf.Count == 0) return;
+            if (graf == null || graf.Count == 0)
+            {
+                return;
+            }
 
             // deduplica per timestamp (Ticks) scegliendo il campione con Rilevate>0 se presente
             var deduped = graf
@@ -665,7 +947,9 @@ namespace AtacFeed
 
             // se nulla è cambiato rispetto all'ultimo render, skip
             if (deduped.Count == _lastGraficoCount && _lastGraficoTimestamp.HasValue && deduped.Last().DataOra == _lastGraficoTimestamp.Value)
+            {
                 return;
+            }
 
             _lastGraficoCount = deduped.Count;
             _lastGraficoTimestamp = deduped.Last().DataOra;
@@ -689,10 +973,10 @@ namespace AtacFeed
             {
                 var item = grafico[i];
                 tempo[i] = item.DataOra.ToOADate();
-                serieAtac[i] = (double)item.Atac;
-                serieAggregateATAC[i] = (double)item.AggregatoAtac;
-                serieTPL[i] = (double)item.Tpl;
-                serieAggregateTPL[i] = (double)item.AggregatoTpl;
+                serieAtac[i] = item.GestorePrincipale;
+                serieAggregateATAC[i] = item.AggregatoGestorePrincipale;
+                serieTPL[i] = item.AltriGestori;
+                serieAggregateTPL[i] = item.AggregatoAltriGestori;
             }
 
             pltATAC.Plot.Clear();
@@ -707,7 +991,8 @@ namespace AtacFeed
             pltATAC.Plot.XAxis.DateTimeFormat(true);
             pltATAC.Plot.Legend(location: Alignment.UpperLeft);
             pltATAC.Plot.YAxis.Label(label: "Vetture rilevate");
-            pltATAC.Plot.Title("Monitoraggio vetture ATAC");
+            string gestorePrincipale = _currentConfiguration?.GestorePrincipale;
+            pltATAC.Plot.Title($"Monitoraggio vetture {gestorePrincipale} rilevate");
             pltATAC.Plot.AxisAuto();
             pltATAC.Render();
 
@@ -739,8 +1024,7 @@ namespace AtacFeed
         private void Form1_Load(object sender, EventArgs e)
         {
             System.Version actualVersion = Assembly.GetExecutingAssembly().GetName().Version;
-            labelVer.Text = string.Format("Vers. {0}.{1:00}", actualVersion.Major, actualVersion.Minor);
-            checkMD5.Text = "Aggiorna,se possibile, i file di configurazione in automatico.\r\nSaranno utilizzati al successivo riavvio del monitoraggio";
+            labelVer.Text = string.Format("Vers. {0}.{1:00}", actualVersion.Major, actualVersion.Minor);            
 
             #region Load default settings
             urlGTFS_Statico.Text = Properties.Settings.Default.UrlGTFS_Statico;
@@ -807,6 +1091,13 @@ namespace AtacFeed
             UpdateBox.NewCSVDownloaded = false;
             UpdateBox.NewGTFSDownloaded = false;
 
+            AggiornaStatisticheGtfsStatico(configuration);
+
+            return configuration;
+        }
+
+        private void AggiornaStatisticheGtfsStatico(FeedConfigurationDto configuration)
+        {
             comboLineaMonitorata.DataSource = configuration.LineeDisponibili.ToList();
             comboLineaMonitorata.ValueMember = "Id";
             comboLineaMonitorata.DisplayMember = "NomeVisualizzato";
@@ -818,6 +1109,7 @@ namespace AtacFeed
             }
             lineaAgenziaBindingSource.DataSource = dt;
             advancedDataGridView3.DataSource = dt;
+            _currentConfiguration = configuration;
 
             double[] values = configuration.DistribuzioneGestori.Select(item => (double)item.NumeroCorse).ToArray();
             string[] labels = configuration.DistribuzioneGestori.Select(item => item.Gestore).ToArray();
@@ -839,7 +1131,7 @@ namespace AtacFeed
                 dataBackground: Color.DarkGray);
             plotGTFS.Render();
 
-            return configuration;
+            labelGestorePrincipale.Text = configuration.GestorePrincipale;
         }
 
         private void ApplicaRegoleMonitoraggio(FeedConfigurationDto configuration)
@@ -848,7 +1140,9 @@ namespace AtacFeed
             {
                 dataGridViolazioni.DataSource = configuration.RegoleMonitoraggio.ToList();
                 if (!tabMainForm.TabPages.Contains(tabMonitoraggio))
+                {
                     tabMainForm.TabPages.Add(tabMonitoraggio);
+                }
             }
             else if (tabMainForm.TabPages.Contains(tabMonitoraggio))
             {
@@ -876,9 +1170,9 @@ namespace AtacFeed
                         AllowUserToDeleteRows = false,
                         AllowUserToOrderColumns = true,
                         AutoGenerateColumns = false,
-                        AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                        AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None,
                         BackgroundColor = SystemColors.Control,
-                        ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
+                        ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing,
                         Dock = DockStyle.Fill,
                         Location = new Point(3, 3),
                         Name = alert.Nome,
@@ -904,9 +1198,22 @@ namespace AtacFeed
                     });
 
                     myNewTabItem.Controls.Add(myNewdataGridVetture);
-                    tabMainForm.TabPages.Add(myNewTabItem);
+                    tabMainForm.TabPages.Add(myNewTabItem); 
 
                     myNewdataGridVetture.DataSource = alert.Regole.ToList();
+
+                    // Evita di combinare il calcolo Fill con l'auto-ridimensionamento
+                    // delle intestazioni durante la creazione dell'handle della griglia.
+                    tabMainForm.BeginInvoke((Action)(() =>
+                    {
+                        if (myNewdataGridVetture.IsDisposed || !tabMainForm.TabPages.Contains(myNewTabItem))
+                        {
+                            return;
+                        }
+
+                        myNewdataGridVetture.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                        myNewdataGridVetture.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+                    }));
                 }
 
                 if (configuration.GruppiAlert.Count > 0)
@@ -955,12 +1262,19 @@ namespace AtacFeed
             var radioRaggruppamento = groupBoxMonitoraggio
                 .Controls.OfType<RadioButton>()
                 .FirstOrDefault(r => r.Checked);
-            if (radioRaggruppamento != null) Properties.Settings.Default.RadioRaggruppamento = radioRaggruppamento.Name;
+            if (radioRaggruppamento != null)
+            {
+                Properties.Settings.Default.RadioRaggruppamento = radioRaggruppamento.Name;
+            }
+
             Properties.Settings.Default.CheckSovraffollamento = checkSovraffollamento.Checked;
             Properties.Settings.Default.CheckMD5 = checkMD5.Checked;
             Properties.Settings.Default.CheckDettagliVettura = checkDettagliVettura.Checked;
             if (comboCittaCsvFlotta.SelectedItem != null)
+            {
                 Properties.Settings.Default.CittaCsvFlotta = comboCittaCsvFlotta.SelectedItem.ToString();
+            }
+
             Properties.Settings.Default.Save();
 
             // Applica le impostazioni rilevanti al manager (export/serializzazione)
@@ -1006,7 +1320,9 @@ namespace AtacFeed
         {
             _currentSnapshot = _currentSnapshot ?? _feedManager.GetSnapshot();
             if (_currentSnapshot.PuntiGrafico == null)
+            {
                 _currentSnapshot.PuntiGrafico = new List<MonitorChartPointDto>();
+            }
 
             DateTime t0;
             IList<MonitorChartPointDto> graf = _currentSnapshot.PuntiGrafico;
@@ -1025,22 +1341,25 @@ namespace AtacFeed
                 for (int i = 0; i < 500; i++)
                 {
                     int aggiunte = rand.Next(0, 10);
-                    int atac = rand.Next(400, 600);
-                    int tpl = rand.Next(150, 280);
-                    int rilevate = atac + tpl;
+                    int gestorePrincipale = rand.Next(400, 600);
+                    int altroGestore = rand.Next(150, 280);
+                    int rilevate = gestorePrincipale + altroGestore;
                     aggregate += (int)(3 * aggiunte / 10);
                     if (aggregate < rilevate)
+                    {
                         aggregate = rilevate;
+                    }
+
                     int tolte = rand.Next(0, 10);
                     var nuovoMonitoraggio = new MonitorChartPointDto
                     {
                         DataOra = t0.AddSeconds(i * 30),
                         TotaleAggregato = aggregate,
-                        AggregatoAtac = aggregate * atac / Math.Max(rilevate, 1),
-                        AggregatoTpl = aggregate * tpl / Math.Max(rilevate, 1),
+                        AggregatoGestorePrincipale = aggregate * gestorePrincipale / Math.Max(rilevate, 1),
+                        AggregatoAltriGestori = aggregate * altroGestore / Math.Max(rilevate, 1),
                         Rilevate = rilevate,
-                        Atac = atac,
-                        Tpl = tpl,
+                        GestorePrincipale = gestorePrincipale,
+                        AltriGestori = altroGestore,
                         Aggiunte = aggiunte,
                         Rimosse = tolte
                     };
@@ -1060,7 +1379,9 @@ namespace AtacFeed
         public void Colora()
         {
             if (_currentSnapshot == null || dataGridViolazioni.DataSource == null)
+            {
                 return;
+            }
 
             dataGridViolazioni.SuspendLayout();
             var dataSource = dataGridViolazioni.DataSource as IEnumerable<MonitorViolationDto>;
@@ -1111,9 +1432,55 @@ namespace AtacFeed
         }
 
         private async void ResetAcquisizioneAsync(object sender, EventArgs e)
+        {            
+            try
+            {
+                await _feedManager.StopAutoRefreshAsync();
+                minuti.Enabled = true;
+                secondi.Enabled = true;
+                comboLineaMonitorata.Enabled = true;
+                buttonResetRegole.Enabled = true;
+                buttonPlayPause.BackgroundImage = Resources.play;
+                RestartFile(reloadStaticConfiguration: true);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Errore durante l'arresto e il reset dell'acquisizione");
+                textBox1.AppendText($"Reset acquisizione non riuscito: {ex.Message}{Environment.NewLine}");
+            }
+            UI_IdleOrMonitoring();
+        }
+
+        private void UI_IdleOrMonitoring()
         {
-            await Task.Run(() => UpdateBox.TaskCheckUpdate(forceDownload: true));
-            RestartFile();
+            if (_feedManager.IsMonitoring)
+            {
+                buttonPlayPause.BackgroundImage = Resources.pause;
+                buttonStop.Enabled = true;
+                buttonStop.BackgroundImage = Resources.stop;
+            }
+            else
+            {
+                buttonPlayPause.BackgroundImage = Resources.play;
+                buttonStop.Enabled = _monitoraggioInPausa;
+                buttonStop.BackgroundImage = _monitoraggioInPausa? Resources.stop: Resources.stop_dis;
+            }
+            urlVehicle.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            urlVehicleRiserva.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            urlGTFS_Statico.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            urlMD5_GTFS_Statico.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            urlAlert.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            comboCitta.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            checkFeedTrip.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            comboLineaMonitorata.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            checkTripVuoti.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            checkTripDuplicati.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            checkTuttoPercorso.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            checkBoxStorico.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            radioLinea.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            radioLineaRegola.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            radioNonRaggruppare.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
+            checkDettagliVettura.Enabled = !(_feedManager.IsMonitoring || _monitoraggioInPausa);
         }
 
         private void CheckFeedTrip_CheckedChanged(object sender, EventArgs e)
@@ -1218,12 +1585,14 @@ namespace AtacFeed
 
         private void InvalidateUpdateStatus()
         {
+            _validatedStaticGtfsUrl = null;
             UpdateBox.ExistNewerGTFS = false;
             UpdateBox.ExistNewerCSV = false;
             UpdateBox.ExistNewerVersion = false;
             UpdateBox.NewCSVDownloaded = false;
             UpdateBox.NewGTFSDownloaded = false;
         }
+        
         private void UrlMD5_GTFS_Statico_TextChanged(object sender, EventArgs e)
         {
             SetProviderToCustom();
@@ -1251,6 +1620,7 @@ namespace AtacFeed
             string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
             _feedManager.ConfigureVehicleDetails(checkDettagliVettura.Checked ? detailsCity : "");
             UpdateCityVehicleDetailsDownloadSettings();
+            labelHelpDettagli.Text = checkDettagliVettura.Checked ? GetFleetDetailsDescription(detailsCity) : "Dettagli vettura disabilitati";
         }
 
         private void GridAvvisi_FilterStringChanged(object sender, Zuby.ADGV.AdvancedDataGridView.FilterEventArgs e)
@@ -1279,6 +1649,11 @@ namespace AtacFeed
         {
             _feedManager.ConfigureExports(
                 saveGrafico: checkGrafico.Checked);
+        }
+
+        private void labelTot_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

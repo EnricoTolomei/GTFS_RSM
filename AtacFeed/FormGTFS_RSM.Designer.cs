@@ -54,9 +54,9 @@
             this.labelFeedLetti = new System.Windows.Forms.Label();
             this.label8 = new System.Windows.Forms.Label();
             this.label12 = new System.Windows.Forms.Label();
-            this.label13 = new System.Windows.Forms.Label();
+            this.labelGestorePrincipale = new System.Windows.Forms.Label();
             this.labelTot = new System.Windows.Forms.Label();
-            this.label15 = new System.Windows.Forms.Label();
+            this.labelAltriGestori = new System.Windows.Forms.Label();
             this.labelTPL = new System.Windows.Forms.Label();
             this.lblOraLettura = new System.Windows.Forms.Label();
             this.label19 = new System.Windows.Forms.Label();
@@ -72,7 +72,6 @@
             this.toolTipFeedTrip = new System.Windows.Forms.ToolTip(this.components);
             this.label24 = new System.Windows.Forms.Label();
             this.label16 = new System.Windows.Forms.Label();
-            this.label23 = new System.Windows.Forms.Label();
             this.label33 = new System.Windows.Forms.Label();
             this.label26 = new System.Windows.Forms.Label();
             this.label31 = new System.Windows.Forms.Label();
@@ -83,7 +82,7 @@
             this.urlTrip = new System.Windows.Forms.TextBox();
             this.checkFeedTrip = new System.Windows.Forms.CheckBox();
             this.label41 = new System.Windows.Forms.Label();
-            this.button4 = new System.Windows.Forms.Button();
+            this.label23 = new System.Windows.Forms.Label();
             this.labelVer = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
             this.labelPonderatiATAC = new System.Windows.Forms.Label();
@@ -140,6 +139,7 @@
             this.checkCSV = new System.Windows.Forms.CheckBox();
             this.checkGrafico = new System.Windows.Forms.CheckBox();
             this.groupBoxMonitoraggio = new System.Windows.Forms.GroupBox();
+            this.checkResetSempre = new System.Windows.Forms.CheckBox();
             this.buttonResetRegole = new System.Windows.Forms.Button();
             this.checkBoxStorico = new System.Windows.Forms.CheckBox();
             this.labelRaggruppaAlert = new System.Windows.Forms.Label();
@@ -151,13 +151,16 @@
             this.checkTripVuoti = new System.Windows.Forms.CheckBox();
             this.comboLineaMonitorata = new System.Windows.Forms.ComboBox();
             this.label4 = new System.Windows.Forms.Label();
+            this.checkTuttoPercorso = new System.Windows.Forms.CheckBox();
             this.checkTripDuplicati = new System.Windows.Forms.CheckBox();
             this.groupBoxServerRSM = new System.Windows.Forms.GroupBox();
+            this.labelHelpDettagli = new System.Windows.Forms.Label();
             this.label20 = new System.Windows.Forms.Label();
             this.comboCitta = new System.Windows.Forms.ComboBox();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.checkDettagliVettura = new System.Windows.Forms.CheckBox();
             this.comboCittaCsvFlotta = new System.Windows.Forms.ComboBox();
+            this.buttonCaricaDettagliPersonalizzati = new System.Windows.Forms.Button();
             this.checkMD5 = new System.Windows.Forms.CheckBox();
             this.urlGTFS_Statico = new System.Windows.Forms.TextBox();
             this.label43 = new System.Windows.Forms.Label();
@@ -190,9 +193,8 @@
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.GridAvvisi = new Zuby.ADGV.AdvancedDataGridView();
             this.buttonVerificaAggiornamenti = new System.Windows.Forms.Button();
+            this.buttonStop = new System.Windows.Forms.Button();
             this.buttonPlayPause = new System.Windows.Forms.Button();
-            this.checkResetSempre = new System.Windows.Forms.CheckBox();
-            this.checkTuttoPercorso = new System.Windows.Forms.CheckBox();
             this.dataGridViewTextBoxColumn34 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.dataGridViewTextBoxColumn35 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.dataGridViewTextBoxColumn37 = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -288,7 +290,7 @@
             // button3
             // 
             this.button3.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button3.Location = new System.Drawing.Point(1085, 641);
+            this.button3.Location = new System.Drawing.Point(1097, 671);
             this.button3.Margin = new System.Windows.Forms.Padding(4);
             this.button3.Name = "button3";
             this.button3.Size = new System.Drawing.Size(136, 28);
@@ -302,7 +304,7 @@
             // 
             this.label9.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label9.AutoSize = true;
-            this.label9.Location = new System.Drawing.Point(1084, 761);
+            this.label9.Location = new System.Drawing.Point(1096, 791);
             this.label9.Margin = new System.Windows.Forms.Padding(4, 6, 4, 0);
             this.label9.Name = "label9";
             this.label9.Size = new System.Drawing.Size(53, 16);
@@ -313,7 +315,7 @@
             // labelTotaleIdVettura
             // 
             this.labelTotaleIdVettura.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelTotaleIdVettura.Location = new System.Drawing.Point(1168, 716);
+            this.labelTotaleIdVettura.Location = new System.Drawing.Point(1180, 746);
             this.labelTotaleIdVettura.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelTotaleIdVettura.Name = "labelTotaleIdVettura";
             this.labelTotaleIdVettura.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -325,7 +327,7 @@
             // labelTotaleMatricola
             // 
             this.labelTotaleMatricola.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelTotaleMatricola.Location = new System.Drawing.Point(1168, 738);
+            this.labelTotaleMatricola.Location = new System.Drawing.Point(1180, 768);
             this.labelTotaleMatricola.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelTotaleMatricola.Name = "labelTotaleMatricola";
             this.labelTotaleMatricola.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -338,7 +340,7 @@
             // 
             this.label10.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label10.AutoSize = true;
-            this.label10.Location = new System.Drawing.Point(1084, 716);
+            this.label10.Location = new System.Drawing.Point(1096, 746);
             this.label10.Margin = new System.Windows.Forms.Padding(4, 6, 4, 0);
             this.label10.Name = "label10";
             this.label10.Size = new System.Drawing.Size(70, 16);
@@ -349,7 +351,7 @@
             // labelTotaleRighe
             // 
             this.labelTotaleRighe.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelTotaleRighe.Location = new System.Drawing.Point(1168, 761);
+            this.labelTotaleRighe.Location = new System.Drawing.Point(1180, 791);
             this.labelTotaleRighe.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelTotaleRighe.Name = "labelTotaleRighe";
             this.labelTotaleRighe.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -362,7 +364,7 @@
             // 
             this.label3.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(1084, 738);
+            this.label3.Location = new System.Drawing.Point(1096, 768);
             this.label3.Margin = new System.Windows.Forms.Padding(4, 6, 4, 0);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(72, 16);
@@ -373,7 +375,7 @@
             // labelFeedLetti
             // 
             this.labelFeedLetti.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelFeedLetti.Location = new System.Drawing.Point(1168, 694);
+            this.labelFeedLetti.Location = new System.Drawing.Point(1180, 724);
             this.labelFeedLetti.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelFeedLetti.MinimumSize = new System.Drawing.Size(20, 0);
             this.labelFeedLetti.Name = "labelFeedLetti";
@@ -387,7 +389,7 @@
             // 
             this.label8.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(1084, 694);
+            this.label8.Location = new System.Drawing.Point(1096, 724);
             this.label8.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(49, 16);
@@ -400,7 +402,7 @@
             this.label12.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label12.AutoSize = true;
             this.label12.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label12.Location = new System.Drawing.Point(1080, 95);
+            this.label12.Location = new System.Drawing.Point(1092, 95);
             this.label12.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label12.Name = "label12";
             this.label12.Size = new System.Drawing.Size(127, 17);
@@ -408,24 +410,27 @@
             this.label12.Text = "Ultimo feed letto";
             this.label12.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // label13
+            // labelGestorePrincipale
             // 
-            this.label13.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.label13.AutoSize = true;
-            this.label13.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label13.Location = new System.Drawing.Point(1075, 271);
-            this.label13.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(46, 18);
-            this.label13.TabIndex = 39;
-            this.label13.Text = "ATAC";
-            this.label13.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.labelGestorePrincipale.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.labelGestorePrincipale.AutoSize = true;
+            this.labelGestorePrincipale.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.labelGestorePrincipale.Font = new System.Drawing.Font("Arial", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.labelGestorePrincipale.Location = new System.Drawing.Point(1073, 278);
+            this.labelGestorePrincipale.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.labelGestorePrincipale.MaximumSize = new System.Drawing.Size(149, 0);
+            this.labelGestorePrincipale.MinimumSize = new System.Drawing.Size(0, 39);
+            this.labelGestorePrincipale.Name = "labelGestorePrincipale";
+            this.labelGestorePrincipale.Size = new System.Drawing.Size(79, 39);
+            this.labelGestorePrincipale.TabIndex = 39;
+            this.labelGestorePrincipale.Text = "Gestore\r\nPrincipale";
+            this.labelGestorePrincipale.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
             // labelTot
             // 
             this.labelTot.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.labelTot.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.labelTot.Location = new System.Drawing.Point(1141, 148);
+            this.labelTot.Location = new System.Drawing.Point(1167, 148);
             this.labelTot.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelTot.Name = "labelTot";
             this.labelTot.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -433,25 +438,26 @@
             this.labelTot.TabIndex = 38;
             this.labelTot.Text = "0";
             this.labelTot.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.labelTot.Click += new System.EventHandler(this.labelTot_Click);
             // 
-            // label15
+            // labelAltriGestori
             // 
-            this.label15.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.label15.AutoSize = true;
-            this.label15.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label15.Location = new System.Drawing.Point(1076, 181);
-            this.label15.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.label15.Name = "label15";
-            this.label15.Size = new System.Drawing.Size(85, 18);
-            this.label15.TabIndex = 37;
-            this.label15.Text = "Altri Gestori";
-            this.label15.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.labelAltriGestori.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.labelAltriGestori.AutoSize = true;
+            this.labelAltriGestori.Font = new System.Drawing.Font("Arial", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.labelAltriGestori.Location = new System.Drawing.Point(1075, 181);
+            this.labelAltriGestori.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.labelAltriGestori.Name = "labelAltriGestori";
+            this.labelAltriGestori.Size = new System.Drawing.Size(93, 18);
+            this.labelAltriGestori.TabIndex = 37;
+            this.labelAltriGestori.Text = "Altri Gestori";
+            this.labelAltriGestori.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // labelTPL
             // 
             this.labelTPL.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelTPL.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.labelTPL.Location = new System.Drawing.Point(1141, 181);
+            this.labelTPL.Font = new System.Drawing.Font("Arial", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.labelTPL.Location = new System.Drawing.Point(1180, 181);
             this.labelTPL.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelTPL.Name = "labelTPL";
             this.labelTPL.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -463,7 +469,7 @@
             // lblOraLettura
             // 
             this.lblOraLettura.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblOraLettura.Location = new System.Drawing.Point(1113, 123);
+            this.lblOraLettura.Location = new System.Drawing.Point(1125, 123);
             this.lblOraLettura.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblOraLettura.MinimumSize = new System.Drawing.Size(20, 0);
             this.lblOraLettura.Name = "lblOraLettura";
@@ -478,7 +484,7 @@
             this.label19.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label19.AutoSize = true;
             this.label19.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label19.Location = new System.Drawing.Point(1075, 148);
+            this.label19.Location = new System.Drawing.Point(1087, 148);
             this.label19.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label19.Name = "label19";
             this.label19.Size = new System.Drawing.Size(49, 18);
@@ -489,21 +495,21 @@
             // labelAtac
             // 
             this.labelAtac.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelAtac.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.labelAtac.Location = new System.Drawing.Point(1141, 271);
+            this.labelAtac.Font = new System.Drawing.Font("Arial", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.labelAtac.Location = new System.Drawing.Point(1180, 298);
             this.labelAtac.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelAtac.Name = "labelAtac";
             this.labelAtac.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.labelAtac.Size = new System.Drawing.Size(53, 16);
             this.labelAtac.TabIndex = 32;
-            this.labelAtac.Text = "0";
-            this.labelAtac.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.labelAtac.Text = "1250";
+            this.labelAtac.TextAlign = System.Drawing.ContentAlignment.BottomRight;
             // 
             // label11
             // 
             this.label11.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label11.AutoSize = true;
-            this.label11.Location = new System.Drawing.Point(1073, 123);
+            this.label11.Location = new System.Drawing.Point(1085, 123);
             this.label11.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label11.Name = "label11";
             this.label11.Size = new System.Drawing.Size(44, 16);
@@ -514,7 +520,7 @@
             // labelTotaleMatricolaATAC
             // 
             this.labelTotaleMatricolaATAC.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelTotaleMatricolaATAC.Location = new System.Drawing.Point(1168, 479);
+            this.labelTotaleMatricolaATAC.Location = new System.Drawing.Point(1180, 510);
             this.labelTotaleMatricolaATAC.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelTotaleMatricolaATAC.Name = "labelTotaleMatricolaATAC";
             this.labelTotaleMatricolaATAC.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -527,7 +533,7 @@
             // 
             this.label17.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label17.AutoSize = true;
-            this.label17.Location = new System.Drawing.Point(1077, 480);
+            this.label17.Location = new System.Drawing.Point(1089, 510);
             this.label17.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label17.Name = "label17";
             this.label17.Size = new System.Drawing.Size(53, 16);
@@ -538,7 +544,7 @@
             // labelTotaleMatricolaTPL
             // 
             this.labelTotaleMatricolaTPL.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelTotaleMatricolaTPL.Location = new System.Drawing.Point(1168, 505);
+            this.labelTotaleMatricolaTPL.Location = new System.Drawing.Point(1180, 535);
             this.labelTotaleMatricolaTPL.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelTotaleMatricolaTPL.Name = "labelTotaleMatricolaTPL";
             this.labelTotaleMatricolaTPL.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -551,7 +557,7 @@
             // 
             this.label18.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label18.AutoSize = true;
-            this.label18.Location = new System.Drawing.Point(1077, 505);
+            this.label18.Location = new System.Drawing.Point(1089, 535);
             this.label18.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label18.Name = "label18";
             this.label18.Size = new System.Drawing.Size(85, 16);
@@ -565,7 +571,7 @@
             this.label14.AutoSize = true;
             this.label14.BackColor = System.Drawing.Color.Transparent;
             this.label14.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label14.Location = new System.Drawing.Point(1084, 455);
+            this.label14.Location = new System.Drawing.Point(1096, 485);
             this.label14.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label14.Name = "label14";
             this.label14.Size = new System.Drawing.Size(112, 17);
@@ -596,14 +602,14 @@
             this.toolTipFeedTrip.IsBalloon = true;
             this.toolTipFeedTrip.ReshowDelay = 100;
             this.toolTipFeedTrip.ToolTipIcon = System.Windows.Forms.ToolTipIcon.Info;
-            this.toolTipFeedTrip.ToolTipTitle = "Monitoraggio Traspoti Roma";
+            this.toolTipFeedTrip.ToolTipTitle = "Monitoraggio Traspoti";
             // 
             // label24
             // 
             this.label24.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label24.AutoSize = true;
             this.label24.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label24.Location = new System.Drawing.Point(1084, 554);
+            this.label24.Location = new System.Drawing.Point(1096, 583);
             this.label24.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label24.Name = "label24";
             this.label24.Size = new System.Drawing.Size(112, 17);
@@ -619,7 +625,7 @@
             this.label16.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label16.AutoSize = true;
             this.label16.BackColor = System.Drawing.Color.Transparent;
-            this.label16.Location = new System.Drawing.Point(1097, 384);
+            this.label16.Location = new System.Drawing.Point(1109, 414);
             this.label16.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label16.Name = "label16";
             this.label16.Size = new System.Drawing.Size(39, 16);
@@ -629,35 +635,20 @@
             this.toolTipFeedTrip.SetToolTip(this.label16, "La categoria FERRO include, se presenti nel feed, le informazioni relative a:\r\n- " +
         "le linee della metro\r\n- Roma Lido\r\n- Roma Viterbo\r\n- Roma Giardinetti");
             // 
-            // label23
-            // 
-            this.label23.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.label23.AutoSize = true;
-            this.label23.BackColor = System.Drawing.Color.Transparent;
-            this.label23.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label23.Location = new System.Drawing.Point(1195, 455);
-            this.label23.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.label23.Name = "label23";
-            this.label23.Size = new System.Drawing.Size(14, 17);
-            this.label23.TabIndex = 29;
-            this.label23.Text = "*";
-            this.label23.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.toolTipFeedTrip.SetToolTip(this.label23, "Nel calcolo delle vetture aggregate è esclusa la categoria FERRO");
-            // 
             // label33
             // 
             this.label33.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label33.AutoSize = true;
             this.label33.BackColor = System.Drawing.Color.Transparent;
-            this.label33.Location = new System.Drawing.Point(1097, 402);
+            this.label33.Location = new System.Drawing.Point(1109, 432);
             this.label33.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label33.Name = "label33";
             this.label33.Size = new System.Drawing.Size(34, 16);
             this.label33.TabIndex = 58;
             this.label33.Text = "Altro";
             this.label33.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.toolTipFeedTrip.SetToolTip(this.label33, "Bus Atac in servizio, ma non ancora catalogati.\r\nNei prossimi giorni verifica se " +
-        "sono presenti dei file di configurazione aggiornati.");
+            this.toolTipFeedTrip.SetToolTip(this.label33, "Bus in servizio, ma non ancora catalogati.\r\nNei prossimi giorni verifica se sono " +
+        "presenti dei file di configurazione aggiornati.");
             // 
             // label26
             // 
@@ -665,7 +656,7 @@
             this.label26.AutoSize = true;
             this.label26.BackColor = System.Drawing.Color.Transparent;
             this.label26.Font = new System.Drawing.Font("Marlett", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label26.Location = new System.Drawing.Point(1133, 382);
+            this.label26.Location = new System.Drawing.Point(1145, 412);
             this.label26.Margin = new System.Windows.Forms.Padding(0);
             this.label26.Name = "label26";
             this.label26.Size = new System.Drawing.Size(12, 16);
@@ -681,29 +672,29 @@
             this.label31.AutoSize = true;
             this.label31.BackColor = System.Drawing.Color.Transparent;
             this.label31.Font = new System.Drawing.Font("Marlett", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label31.Location = new System.Drawing.Point(1129, 401);
+            this.label31.Location = new System.Drawing.Point(1141, 431);
             this.label31.Margin = new System.Windows.Forms.Padding(0);
             this.label31.Name = "label31";
             this.label31.Size = new System.Drawing.Size(12, 16);
             this.label31.TabIndex = 29;
             this.label31.Text = "*";
             this.label31.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.toolTipFeedTrip.SetToolTip(this.label31, "Bus Atac in servizio, ma non ancora catalogati.\r\nNei prossimi giorni verifica se " +
-        "sono presenti dei file di configurazione aggiornati.");
+            this.toolTipFeedTrip.SetToolTip(this.label31, "Bus in servizio, ma non ancora catalogati.\r\nNei prossimi giorni verifica se sono " +
+        "presenti dei file di configurazione aggiornati.");
             // 
             // label35
             // 
             this.label35.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label35.AutoSize = true;
-            this.label35.Location = new System.Drawing.Point(1097, 239);
+            this.label35.Location = new System.Drawing.Point(1109, 239);
             this.label35.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label35.Name = "label35";
             this.label35.Size = new System.Drawing.Size(34, 16);
             this.label35.TabIndex = 54;
             this.label35.Text = "Altro";
             this.label35.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.toolTipFeedTrip.SetToolTip(this.label35, "Bus Roma Tpl  in servizio, ma non ancora catalogati.\r\nNei prossimi giorni verific" +
-        "a se sono presenti dei file di configurazione aggiornati.");
+            this.toolTipFeedTrip.SetToolTip(this.label35, "Bus in servizio, ma non ancora catalogati.\r\nNei prossimi giorni verifica se sono " +
+        "presenti dei file di configurazione aggiornati.");
             // 
             // label32
             // 
@@ -711,15 +702,15 @@
             this.label32.AutoSize = true;
             this.label32.BackColor = System.Drawing.Color.Transparent;
             this.label32.Font = new System.Drawing.Font("Marlett", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label32.Location = new System.Drawing.Point(1129, 236);
+            this.label32.Location = new System.Drawing.Point(1141, 236);
             this.label32.Margin = new System.Windows.Forms.Padding(0);
             this.label32.Name = "label32";
             this.label32.Size = new System.Drawing.Size(12, 16);
             this.label32.TabIndex = 59;
             this.label32.Text = "*";
             this.label32.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.toolTipFeedTrip.SetToolTip(this.label32, "Bus Roma Tpl  in servizio, ma non ancora catalogati.\r\nNei prossimi giorni verific" +
-        "a se sono presenti dei file di configurazione aggiornati.");
+            this.toolTipFeedTrip.SetToolTip(this.label32, "Bus in servizio, ma non ancora catalogati.\r\nNei prossimi giorni verifica se sono " +
+        "presenti dei file di configurazione aggiornati.");
             // 
             // label40
             // 
@@ -727,7 +718,7 @@
             this.label40.AutoSize = true;
             this.label40.BackColor = System.Drawing.Color.Transparent;
             this.label40.Font = new System.Drawing.Font("Marlett", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label40.Location = new System.Drawing.Point(1136, 693);
+            this.label40.Location = new System.Drawing.Point(1148, 722);
             this.label40.Margin = new System.Windows.Forms.Padding(0);
             this.label40.Name = "label40";
             this.label40.Size = new System.Drawing.Size(12, 16);
@@ -742,7 +733,7 @@
             this.label38.AutoSize = true;
             this.label38.BackColor = System.Drawing.Color.Transparent;
             this.label38.Font = new System.Drawing.Font("Marlett", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label38.Location = new System.Drawing.Point(1145, 671);
+            this.label38.Location = new System.Drawing.Point(1157, 702);
             this.label38.Margin = new System.Windows.Forms.Padding(0);
             this.label38.Name = "label38";
             this.label38.Size = new System.Drawing.Size(12, 16);
@@ -755,10 +746,10 @@
             // 
             this.urlTrip.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.urlTrip.Location = new System.Drawing.Point(165, 237);
+            this.urlTrip.Location = new System.Drawing.Point(165, 238);
             this.urlTrip.Margin = new System.Windows.Forms.Padding(4);
             this.urlTrip.Name = "urlTrip";
-            this.urlTrip.Size = new System.Drawing.Size(534, 22);
+            this.urlTrip.Size = new System.Drawing.Size(537, 22);
             this.urlTrip.TabIndex = 3;
             this.toolTipFeedTrip.SetToolTip(this.urlTrip, "Url opzionale, al momento usato solo per fini statistici");
             // 
@@ -790,25 +781,27 @@
             this.label41.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.toolTipFeedTrip.SetToolTip(this.label41, "Url utilizzata nel caso di mancato recupero di feed valido dal server principale");
             // 
-            // button4
+            // label23
             // 
-            this.button4.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button4.Location = new System.Drawing.Point(1088, 856);
-            this.button4.Margin = new System.Windows.Forms.Padding(4);
-            this.button4.Name = "button4";
-            this.button4.Size = new System.Drawing.Size(133, 28);
-            this.button4.TabIndex = 48;
-            this.button4.Text = "buttonReset";
-            this.button4.UseVisualStyleBackColor = true;
-            this.button4.Visible = false;
-            this.button4.Click += new System.EventHandler(this.ResetAcquisizioneAsync);
+            this.label23.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.label23.AutoSize = true;
+            this.label23.BackColor = System.Drawing.Color.Transparent;
+            this.label23.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label23.Location = new System.Drawing.Point(1207, 455);
+            this.label23.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label23.Name = "label23";
+            this.label23.Size = new System.Drawing.Size(14, 17);
+            this.label23.TabIndex = 29;
+            this.label23.Text = "*";
+            this.label23.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.toolTipFeedTrip.SetToolTip(this.label23, "Nel calcolo delle vetture aggregate è esclusa la categoria FERRO");
             // 
             // labelVer
             // 
             this.labelVer.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.labelVer.AutoSize = true;
             this.labelVer.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.labelVer.Location = new System.Drawing.Point(1084, 0);
+            this.labelVer.Location = new System.Drawing.Point(1096, 0);
             this.labelVer.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelVer.MinimumSize = new System.Drawing.Size(133, 30);
             this.labelVer.Name = "labelVer";
@@ -822,7 +815,7 @@
             // 
             this.label1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(1077, 578);
+            this.label1.Location = new System.Drawing.Point(1089, 608);
             this.label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(53, 16);
@@ -833,7 +826,7 @@
             // labelPonderatiATAC
             // 
             this.labelPonderatiATAC.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelPonderatiATAC.Location = new System.Drawing.Point(1168, 578);
+            this.labelPonderatiATAC.Location = new System.Drawing.Point(1180, 608);
             this.labelPonderatiATAC.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelPonderatiATAC.Name = "labelPonderatiATAC";
             this.labelPonderatiATAC.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -846,7 +839,7 @@
             // 
             this.label22.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label22.AutoSize = true;
-            this.label22.Location = new System.Drawing.Point(1077, 603);
+            this.label22.Location = new System.Drawing.Point(1089, 633);
             this.label22.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label22.Name = "label22";
             this.label22.Size = new System.Drawing.Size(85, 16);
@@ -857,7 +850,7 @@
             // labelPonderatiTPL
             // 
             this.labelPonderatiTPL.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelPonderatiTPL.Location = new System.Drawing.Point(1168, 603);
+            this.labelPonderatiTPL.Location = new System.Drawing.Point(1180, 633);
             this.labelPonderatiTPL.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelPonderatiTPL.Name = "labelPonderatiTPL";
             this.labelPonderatiTPL.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -870,7 +863,7 @@
             // 
             this.label21.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label21.AutoSize = true;
-            this.label21.Location = new System.Drawing.Point(1097, 292);
+            this.label21.Location = new System.Drawing.Point(1109, 322);
             this.label21.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label21.Name = "label21";
             this.label21.Size = new System.Drawing.Size(30, 16);
@@ -881,7 +874,7 @@
             // labelBusAtac
             // 
             this.labelBusAtac.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelBusAtac.Location = new System.Drawing.Point(1168, 292);
+            this.labelBusAtac.Location = new System.Drawing.Point(1180, 322);
             this.labelBusAtac.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelBusAtac.Name = "labelBusAtac";
             this.labelBusAtac.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -893,7 +886,7 @@
             // labelTramAtac
             // 
             this.labelTramAtac.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelTramAtac.Location = new System.Drawing.Point(1168, 310);
+            this.labelTramAtac.Location = new System.Drawing.Point(1180, 340);
             this.labelTramAtac.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelTramAtac.Name = "labelTramAtac";
             this.labelTramAtac.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -906,7 +899,7 @@
             // 
             this.label28.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label28.AutoSize = true;
-            this.label28.Location = new System.Drawing.Point(1097, 310);
+            this.label28.Location = new System.Drawing.Point(1109, 340);
             this.label28.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label28.Name = "label28";
             this.label28.Size = new System.Drawing.Size(39, 16);
@@ -918,7 +911,7 @@
             // 
             this.label29.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label29.AutoSize = true;
-            this.label29.Location = new System.Drawing.Point(1097, 329);
+            this.label29.Location = new System.Drawing.Point(1109, 359);
             this.label29.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label29.Name = "label29";
             this.label29.Size = new System.Drawing.Size(51, 16);
@@ -929,7 +922,7 @@
             // labelFilobusAtac
             // 
             this.labelFilobusAtac.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelFilobusAtac.Location = new System.Drawing.Point(1168, 329);
+            this.labelFilobusAtac.Location = new System.Drawing.Point(1180, 359);
             this.labelFilobusAtac.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelFilobusAtac.Name = "labelFilobusAtac";
             this.labelFilobusAtac.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -941,7 +934,7 @@
             // labelFerroAtac
             // 
             this.labelFerroAtac.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelFerroAtac.Location = new System.Drawing.Point(1168, 384);
+            this.labelFerroAtac.Location = new System.Drawing.Point(1180, 414);
             this.labelFerroAtac.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelFerroAtac.Name = "labelFerroAtac";
             this.labelFerroAtac.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -953,7 +946,7 @@
             // labelMiniBusEleAtac
             // 
             this.labelMiniBusEleAtac.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelMiniBusEleAtac.Location = new System.Drawing.Point(1168, 347);
+            this.labelMiniBusEleAtac.Location = new System.Drawing.Point(1180, 377);
             this.labelMiniBusEleAtac.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelMiniBusEleAtac.Name = "labelMiniBusEleAtac";
             this.labelMiniBusEleAtac.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -966,7 +959,7 @@
             // 
             this.label25.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label25.AutoSize = true;
-            this.label25.Location = new System.Drawing.Point(1097, 347);
+            this.label25.Location = new System.Drawing.Point(1109, 377);
             this.label25.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label25.Name = "label25";
             this.label25.Size = new System.Drawing.Size(80, 16);
@@ -977,7 +970,7 @@
             // labelFurgoncinoAtac
             // 
             this.labelFurgoncinoAtac.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelFurgoncinoAtac.Location = new System.Drawing.Point(1168, 366);
+            this.labelFurgoncinoAtac.Location = new System.Drawing.Point(1180, 396);
             this.labelFurgoncinoAtac.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelFurgoncinoAtac.Name = "labelFurgoncinoAtac";
             this.labelFurgoncinoAtac.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -990,7 +983,7 @@
             // 
             this.label27.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label27.AutoSize = true;
-            this.label27.Location = new System.Drawing.Point(1097, 366);
+            this.label27.Location = new System.Drawing.Point(1109, 396);
             this.label27.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label27.Name = "label27";
             this.label27.Size = new System.Drawing.Size(74, 16);
@@ -1004,7 +997,7 @@
             this.label30.AutoSize = true;
             this.label30.BackColor = System.Drawing.Color.Transparent;
             this.label30.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label30.Location = new System.Drawing.Point(1195, 554);
+            this.label30.Location = new System.Drawing.Point(1207, 554);
             this.label30.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label30.Name = "label30";
             this.label30.Size = new System.Drawing.Size(14, 17);
@@ -1015,7 +1008,7 @@
             // labelAltroAtac
             // 
             this.labelAltroAtac.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelAltroAtac.Location = new System.Drawing.Point(1168, 402);
+            this.labelAltroAtac.Location = new System.Drawing.Point(1180, 432);
             this.labelAltroAtac.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelAltroAtac.Name = "labelAltroAtac";
             this.labelAltroAtac.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -1027,7 +1020,7 @@
             // labelBusTPL
             // 
             this.labelBusTPL.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelBusTPL.Location = new System.Drawing.Point(1168, 202);
+            this.labelBusTPL.Location = new System.Drawing.Point(1180, 202);
             this.labelBusTPL.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelBusTPL.Name = "labelBusTPL";
             this.labelBusTPL.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -1040,7 +1033,7 @@
             // 
             this.label34.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label34.AutoSize = true;
-            this.label34.Location = new System.Drawing.Point(1097, 202);
+            this.label34.Location = new System.Drawing.Point(1109, 202);
             this.label34.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label34.Name = "label34";
             this.label34.Size = new System.Drawing.Size(30, 16);
@@ -1051,7 +1044,7 @@
             // labelPullmanTPL
             // 
             this.labelPullmanTPL.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelPullmanTPL.Location = new System.Drawing.Point(1168, 220);
+            this.labelPullmanTPL.Location = new System.Drawing.Point(1180, 220);
             this.labelPullmanTPL.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelPullmanTPL.Name = "labelPullmanTPL";
             this.labelPullmanTPL.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -1064,7 +1057,7 @@
             // 
             this.label36.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label36.AutoSize = true;
-            this.label36.Location = new System.Drawing.Point(1097, 220);
+            this.label36.Location = new System.Drawing.Point(1109, 220);
             this.label36.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label36.Name = "label36";
             this.label36.Size = new System.Drawing.Size(55, 16);
@@ -1075,7 +1068,7 @@
             // labelAltroTpl
             // 
             this.labelAltroTpl.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelAltroTpl.Location = new System.Drawing.Point(1168, 239);
+            this.labelAltroTpl.Location = new System.Drawing.Point(1180, 239);
             this.labelAltroTpl.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelAltroTpl.Name = "labelAltroTpl";
             this.labelAltroTpl.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -1087,7 +1080,7 @@
             // labelLetture
             // 
             this.labelLetture.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelLetture.Location = new System.Drawing.Point(1168, 673);
+            this.labelLetture.Location = new System.Drawing.Point(1180, 703);
             this.labelLetture.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.labelLetture.MinimumSize = new System.Drawing.Size(20, 0);
             this.labelLetture.Name = "labelLetture";
@@ -1101,7 +1094,7 @@
             // 
             this.label39.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label39.AutoSize = true;
-            this.label39.Location = new System.Drawing.Point(1084, 673);
+            this.label39.Location = new System.Drawing.Point(1096, 703);
             this.label39.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label39.Name = "label39";
             this.label39.Size = new System.Drawing.Size(57, 16);
@@ -1116,7 +1109,7 @@
             this.tabMonitoraggio.Margin = new System.Windows.Forms.Padding(4);
             this.tabMonitoraggio.Name = "tabMonitoraggio";
             this.tabMonitoraggio.Padding = new System.Windows.Forms.Padding(4);
-            this.tabMonitoraggio.Size = new System.Drawing.Size(1045, 893);
+            this.tabMonitoraggio.Size = new System.Drawing.Size(1048, 893);
             this.tabMonitoraggio.TabIndex = 4;
             this.tabMonitoraggio.Text = "Monitoraggio Linee";
             this.tabMonitoraggio.UseVisualStyleBackColor = true;
@@ -1147,7 +1140,7 @@
             this.dataGridViolazioni.Name = "dataGridViolazioni";
             this.dataGridViolazioni.ReadOnly = true;
             this.dataGridViolazioni.RowHeadersWidth = 51;
-            this.dataGridViolazioni.Size = new System.Drawing.Size(1037, 885);
+            this.dataGridViolazioni.Size = new System.Drawing.Size(1040, 885);
             this.dataGridViolazioni.TabIndex = 0;
             // 
             // tabGrigliaAttuale
@@ -1157,7 +1150,7 @@
             this.tabGrigliaAttuale.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.tabGrigliaAttuale.Name = "tabGrigliaAttuale";
             this.tabGrigliaAttuale.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.tabGrigliaAttuale.Size = new System.Drawing.Size(1045, 893);
+            this.tabGrigliaAttuale.Size = new System.Drawing.Size(1048, 893);
             this.tabGrigliaAttuale.TabIndex = 6;
             this.tabGrigliaAttuale.Text = "Situazione Attuale";
             this.tabGrigliaAttuale.UseVisualStyleBackColor = true;
@@ -1205,7 +1198,7 @@
             this.advancedDataGridView2.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.advancedDataGridView2.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Sunken;
             this.advancedDataGridView2.RowHeadersWidth = 51;
-            this.advancedDataGridView2.Size = new System.Drawing.Size(1039, 889);
+            this.advancedDataGridView2.Size = new System.Drawing.Size(1042, 889);
             this.advancedDataGridView2.SortStringChangedInvokeBeforeDatasourceUpdate = true;
             this.advancedDataGridView2.TabIndex = 1;
             this.advancedDataGridView2.SortStringChanged += new System.EventHandler<Zuby.ADGV.AdvancedDataGridView.SortEventArgs>(this.AdvancedDataGridView2_SortStringChanged);
@@ -1269,7 +1262,7 @@
             this.tabGrigliaFiltrata.Margin = new System.Windows.Forms.Padding(4);
             this.tabGrigliaFiltrata.Name = "tabGrigliaFiltrata";
             this.tabGrigliaFiltrata.Padding = new System.Windows.Forms.Padding(4);
-            this.tabGrigliaFiltrata.Size = new System.Drawing.Size(1045, 893);
+            this.tabGrigliaFiltrata.Size = new System.Drawing.Size(1048, 893);
             this.tabGrigliaFiltrata.TabIndex = 5;
             this.tabGrigliaFiltrata.Text = "Griglia";
             this.tabGrigliaFiltrata.UseVisualStyleBackColor = true;
@@ -1317,7 +1310,7 @@
             this.advancedDataGridView1.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.advancedDataGridView1.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Sunken;
             this.advancedDataGridView1.RowHeadersWidth = 51;
-            this.advancedDataGridView1.Size = new System.Drawing.Size(1037, 885);
+            this.advancedDataGridView1.Size = new System.Drawing.Size(1040, 885);
             this.advancedDataGridView1.SortStringChangedInvokeBeforeDatasourceUpdate = true;
             this.advancedDataGridView1.TabIndex = 0;
             this.advancedDataGridView1.SortStringChanged += new System.EventHandler<Zuby.ADGV.AdvancedDataGridView.SortEventArgs>(this.AdvancedDataGridView1_SortStringChanged);
@@ -1381,7 +1374,7 @@
             this.tabGrafico.Location = new System.Drawing.Point(4, 25);
             this.tabGrafico.Margin = new System.Windows.Forms.Padding(0);
             this.tabGrafico.Name = "tabGrafico";
-            this.tabGrafico.Size = new System.Drawing.Size(1045, 893);
+            this.tabGrafico.Size = new System.Drawing.Size(1048, 893);
             this.tabGrafico.TabIndex = 2;
             this.tabGrafico.Text = "Grafico";
             this.tabGrafico.UseVisualStyleBackColor = true;
@@ -1401,7 +1394,7 @@
             this.tableLayoutPanel2.RowCount = 2;
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel2.Size = new System.Drawing.Size(1036, 870);
+            this.tableLayoutPanel2.Size = new System.Drawing.Size(1039, 870);
             this.tableLayoutPanel2.TabIndex = 1;
             // 
             // plotAtac
@@ -1436,7 +1429,7 @@
             this.tabImpostazioni.Margin = new System.Windows.Forms.Padding(4);
             this.tabImpostazioni.Name = "tabImpostazioni";
             this.tabImpostazioni.Padding = new System.Windows.Forms.Padding(4);
-            this.tabImpostazioni.Size = new System.Drawing.Size(1045, 893);
+            this.tabImpostazioni.Size = new System.Drawing.Size(1048, 893);
             this.tabImpostazioni.TabIndex = 0;
             this.tabImpostazioni.Text = "Impostazioni";
             // 
@@ -1456,7 +1449,7 @@
             this.groupBoxExport.Margin = new System.Windows.Forms.Padding(4);
             this.groupBoxExport.Name = "groupBoxExport";
             this.groupBoxExport.Padding = new System.Windows.Forms.Padding(4);
-            this.groupBoxExport.Size = new System.Drawing.Size(1025, 94);
+            this.groupBoxExport.Size = new System.Drawing.Size(1028, 94);
             this.groupBoxExport.TabIndex = 28;
             this.groupBoxExport.TabStop = false;
             this.groupBoxExport.Text = "Impostazioni Export";
@@ -1466,7 +1459,7 @@
             this.checkAnomalieGTFS.AutoSize = true;
             this.checkAnomalieGTFS.Checked = true;
             this.checkAnomalieGTFS.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkAnomalieGTFS.Location = new System.Drawing.Point(165, 45);
+            this.checkAnomalieGTFS.Location = new System.Drawing.Point(165, 46);
             this.checkAnomalieGTFS.Margin = new System.Windows.Forms.Padding(4);
             this.checkAnomalieGTFS.Name = "checkAnomalieGTFS";
             this.checkAnomalieGTFS.Size = new System.Drawing.Size(165, 20);
@@ -1519,7 +1512,7 @@
             // buttonSalvaImpostazioni
             // 
             this.buttonSalvaImpostazioni.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.buttonSalvaImpostazioni.Location = new System.Drawing.Point(854, 63);
+            this.buttonSalvaImpostazioni.Location = new System.Drawing.Point(856, 63);
             this.buttonSalvaImpostazioni.Margin = new System.Windows.Forms.Padding(4);
             this.buttonSalvaImpostazioni.Name = "buttonSalvaImpostazioni";
             this.buttonSalvaImpostazioni.Size = new System.Drawing.Size(163, 28);
@@ -1594,15 +1587,28 @@
             this.groupBoxMonitoraggio.Margin = new System.Windows.Forms.Padding(4);
             this.groupBoxMonitoraggio.Name = "groupBoxMonitoraggio";
             this.groupBoxMonitoraggio.Padding = new System.Windows.Forms.Padding(4);
-            this.groupBoxMonitoraggio.Size = new System.Drawing.Size(1025, 114);
+            this.groupBoxMonitoraggio.Size = new System.Drawing.Size(1028, 114);
             this.groupBoxMonitoraggio.TabIndex = 27;
             this.groupBoxMonitoraggio.TabStop = false;
             this.groupBoxMonitoraggio.Text = "Impostazioni Monitoraggio";
             // 
+            // checkResetSempre
+            // 
+            this.checkResetSempre.AutoSize = true;
+            this.checkResetSempre.Location = new System.Drawing.Point(373, 94);
+            this.checkResetSempre.Margin = new System.Windows.Forms.Padding(4);
+            this.checkResetSempre.Name = "checkResetSempre";
+            this.checkResetSempre.Size = new System.Drawing.Size(191, 20);
+            this.checkResetSempre.TabIndex = 49;
+            this.checkResetSempre.Text = "Reset ad ogni acquisizione";
+            this.checkResetSempre.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.checkResetSempre.UseVisualStyleBackColor = true;
+            this.checkResetSempre.Visible = false;
+            // 
             // buttonResetRegole
             // 
             this.buttonResetRegole.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.buttonResetRegole.Location = new System.Drawing.Point(911, 78);
+            this.buttonResetRegole.Location = new System.Drawing.Point(913, 78);
             this.buttonResetRegole.Margin = new System.Windows.Forms.Padding(4);
             this.buttonResetRegole.Name = "buttonResetRegole";
             this.buttonResetRegole.Size = new System.Drawing.Size(107, 28);
@@ -1695,7 +1701,7 @@
             // checkTripVuoti
             // 
             this.checkTripVuoti.AutoSize = true;
-            this.checkTripVuoti.Location = new System.Drawing.Point(373, 13);
+            this.checkTripVuoti.Location = new System.Drawing.Point(373, 14);
             this.checkTripVuoti.Margin = new System.Windows.Forms.Padding(4);
             this.checkTripVuoti.Name = "checkTripVuoti";
             this.checkTripVuoti.Size = new System.Drawing.Size(229, 20);
@@ -1723,6 +1729,19 @@
             this.label4.TabIndex = 13;
             this.label4.Text = "Linea";
             // 
+            // checkTuttoPercorso
+            // 
+            this.checkTuttoPercorso.AutoSize = true;
+            this.checkTuttoPercorso.Location = new System.Drawing.Point(373, 73);
+            this.checkTuttoPercorso.Margin = new System.Windows.Forms.Padding(4);
+            this.checkTuttoPercorso.Name = "checkTuttoPercorso";
+            this.checkTuttoPercorso.Size = new System.Drawing.Size(261, 20);
+            this.checkTuttoPercorso.TabIndex = 14;
+            this.checkTuttoPercorso.Text = "Traccia la vettura lungo tutto il percorso";
+            this.checkTuttoPercorso.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.checkTuttoPercorso.UseVisualStyleBackColor = true;
+            this.checkTuttoPercorso.Visible = false;
+            // 
             // checkTripDuplicati
             // 
             this.checkTripDuplicati.AutoSize = true;
@@ -1740,11 +1759,13 @@
             this.groupBoxServerRSM.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.groupBoxServerRSM.BackColor = System.Drawing.Color.Transparent;
+            this.groupBoxServerRSM.Controls.Add(this.labelHelpDettagli);
             this.groupBoxServerRSM.Controls.Add(this.label20);
             this.groupBoxServerRSM.Controls.Add(this.comboCitta);
             this.groupBoxServerRSM.Controls.Add(this.pictureBox1);
             this.groupBoxServerRSM.Controls.Add(this.checkDettagliVettura);
             this.groupBoxServerRSM.Controls.Add(this.comboCittaCsvFlotta);
+            this.groupBoxServerRSM.Controls.Add(this.buttonCaricaDettagliPersonalizzati);
             this.groupBoxServerRSM.Controls.Add(this.checkMD5);
             this.groupBoxServerRSM.Controls.Add(this.urlGTFS_Statico);
             this.groupBoxServerRSM.Controls.Add(this.label43);
@@ -1770,10 +1791,19 @@
             this.groupBoxServerRSM.Margin = new System.Windows.Forms.Padding(4);
             this.groupBoxServerRSM.Name = "groupBoxServerRSM";
             this.groupBoxServerRSM.Padding = new System.Windows.Forms.Padding(4);
-            this.groupBoxServerRSM.Size = new System.Drawing.Size(1025, 293);
+            this.groupBoxServerRSM.Size = new System.Drawing.Size(1028, 293);
             this.groupBoxServerRSM.TabIndex = 26;
             this.groupBoxServerRSM.TabStop = false;
             this.groupBoxServerRSM.Text = "Impostazioni Provider GTFS";
+            // 
+            // labelHelpDettagli
+            // 
+            this.labelHelpDettagli.AutoSize = true;
+            this.labelHelpDettagli.Location = new System.Drawing.Point(685, 123);
+            this.labelHelpDettagli.Name = "labelHelpDettagli";
+            this.labelHelpDettagli.Size = new System.Drawing.Size(51, 16);
+            this.labelHelpDettagli.TabIndex = 75;
+            this.labelHelpDettagli.Text = "label13";
             // 
             // label20
             // 
@@ -1788,8 +1818,9 @@
             // 
             this.comboCitta.FormattingEnabled = true;
             this.comboCitta.Location = new System.Drawing.Point(165, 21);
+            this.comboCitta.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.comboCitta.Name = "comboCitta";
-            this.comboCitta.Size = new System.Drawing.Size(121, 24);
+            this.comboCitta.Size = new System.Drawing.Size(245, 24);
             this.comboCitta.TabIndex = 71;
             this.comboCitta.SelectedIndexChanged += new System.EventHandler(this.ComboCitta_SelectedIndexChanged);
             // 
@@ -1797,9 +1828,10 @@
             // 
             this.pictureBox1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.pictureBox1.BackColor = System.Drawing.Color.Transparent;
-            this.pictureBox1.Location = new System.Drawing.Point(743, 149);
+            this.pictureBox1.Location = new System.Drawing.Point(745, 149);
+            this.pictureBox1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(90, 60);
+            this.pictureBox1.Size = new System.Drawing.Size(91, 60);
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 64;
             this.pictureBox1.TabStop = false;
@@ -1809,7 +1841,7 @@
             this.checkDettagliVettura.AutoSize = true;
             this.checkDettagliVettura.Checked = true;
             this.checkDettagliVettura.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkDettagliVettura.Location = new System.Drawing.Point(187, 119);
+            this.checkDettagliVettura.Location = new System.Drawing.Point(166, 120);
             this.checkDettagliVettura.Margin = new System.Windows.Forms.Padding(4);
             this.checkDettagliVettura.Name = "checkDettagliVettura";
             this.checkDettagliVettura.Size = new System.Drawing.Size(192, 20);
@@ -1823,22 +1855,35 @@
             // 
             this.comboCittaCsvFlotta.Enabled = false;
             this.comboCittaCsvFlotta.FormattingEnabled = true;
-            this.comboCittaCsvFlotta.Location = new System.Drawing.Point(393, 118);
+            this.comboCittaCsvFlotta.Location = new System.Drawing.Point(375, 118);
+            this.comboCittaCsvFlotta.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.comboCittaCsvFlotta.Name = "comboCittaCsvFlotta";
-            this.comboCittaCsvFlotta.Size = new System.Drawing.Size(190, 24);
+            this.comboCittaCsvFlotta.Size = new System.Drawing.Size(191, 24);
             this.comboCittaCsvFlotta.TabIndex = 74;
             this.comboCittaCsvFlotta.SelectedIndexChanged += new System.EventHandler(this.ComboCittaCsvFlotta_SelectedIndexChanged);
+            // 
+            // buttonCaricaDettagliPersonalizzati
+            // 
+            this.buttonCaricaDettagliPersonalizzati.Location = new System.Drawing.Point(574, 117);
+            this.buttonCaricaDettagliPersonalizzati.Name = "buttonCaricaDettagliPersonalizzati";
+            this.buttonCaricaDettagliPersonalizzati.Size = new System.Drawing.Size(104, 25);
+            this.buttonCaricaDettagliPersonalizzati.TabIndex = 76;
+            this.buttonCaricaDettagliPersonalizzati.Text = "Carica CSV...";
+            this.buttonCaricaDettagliPersonalizzati.UseVisualStyleBackColor = true;
+            this.buttonCaricaDettagliPersonalizzati.Click += new System.EventHandler(this.ButtonCaricaDettagliPersonalizzati_Click);
             // 
             // checkMD5
             // 
             this.checkMD5.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.checkMD5.Checked = true;
             this.checkMD5.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkMD5.Location = new System.Drawing.Point(630, 86);
+            this.checkMD5.Location = new System.Drawing.Point(621, 78);
             this.checkMD5.Margin = new System.Windows.Forms.Padding(4);
             this.checkMD5.Name = "checkMD5";
-            this.checkMD5.Size = new System.Drawing.Size(389, 44);
+            this.checkMD5.Size = new System.Drawing.Size(407, 41);
             this.checkMD5.TabIndex = 69;
+            this.checkMD5.Text = "Aggiorna,se possibile, i file di configurazione in automatico.\r\nSaranno utilizzat" +
+    "i al successivo riavvio del monitoraggio";
             this.checkMD5.UseVisualStyleBackColor = true;
             // 
             // urlGTFS_Statico
@@ -1848,7 +1893,7 @@
             this.urlGTFS_Statico.Location = new System.Drawing.Point(165, 86);
             this.urlGTFS_Statico.Margin = new System.Windows.Forms.Padding(4);
             this.urlGTFS_Statico.Name = "urlGTFS_Statico";
-            this.urlGTFS_Statico.Size = new System.Drawing.Size(445, 22);
+            this.urlGTFS_Statico.Size = new System.Drawing.Size(448, 22);
             this.urlGTFS_Statico.TabIndex = 67;
             this.urlGTFS_Statico.Text = "https://romamobilita.it/sites/default/files/rome_static_gtfs.zip";
             this.urlGTFS_Statico.TextChanged += new System.EventHandler(this.UrlGTFS_Statico_TextChanged);
@@ -1856,7 +1901,7 @@
             // label43
             // 
             this.label43.AutoSize = true;
-            this.label43.Location = new System.Drawing.Point(70, 89);
+            this.label43.Location = new System.Drawing.Point(69, 89);
             this.label43.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label43.Name = "label43";
             this.label43.Size = new System.Drawing.Size(87, 16);
@@ -1870,7 +1915,7 @@
             this.urlMD5_GTFS_Statico.Location = new System.Drawing.Point(165, 54);
             this.urlMD5_GTFS_Statico.Margin = new System.Windows.Forms.Padding(4);
             this.urlMD5_GTFS_Statico.Name = "urlMD5_GTFS_Statico";
-            this.urlMD5_GTFS_Statico.Size = new System.Drawing.Size(445, 22);
+            this.urlMD5_GTFS_Statico.Size = new System.Drawing.Size(448, 22);
             this.urlMD5_GTFS_Statico.TabIndex = 65;
             this.urlMD5_GTFS_Statico.Text = "https://romamobilita.it/sites/default/files/rome_static_gtfs.zip.md5";
             this.urlMD5_GTFS_Statico.TextChanged += new System.EventHandler(this.UrlMD5_GTFS_Statico_TextChanged);
@@ -1888,7 +1933,7 @@
             // imgUrl2
             // 
             this.imgUrl2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.imgUrl2.Location = new System.Drawing.Point(707, 183);
+            this.imgUrl2.Location = new System.Drawing.Point(709, 183);
             this.imgUrl2.Margin = new System.Windows.Forms.Padding(0);
             this.imgUrl2.Name = "imgUrl2";
             this.imgUrl2.Size = new System.Drawing.Size(21, 20);
@@ -1899,7 +1944,7 @@
             // imgUrl1
             // 
             this.imgUrl1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.imgUrl1.Location = new System.Drawing.Point(707, 152);
+            this.imgUrl1.Location = new System.Drawing.Point(709, 153);
             this.imgUrl1.Margin = new System.Windows.Forms.Padding(0);
             this.imgUrl1.Name = "imgUrl1";
             this.imgUrl1.Size = new System.Drawing.Size(21, 20);
@@ -1914,7 +1959,7 @@
             this.urlVehicleRiserva.Location = new System.Drawing.Point(165, 178);
             this.urlVehicleRiserva.Margin = new System.Windows.Forms.Padding(4);
             this.urlVehicleRiserva.Name = "urlVehicleRiserva";
-            this.urlVehicleRiserva.Size = new System.Drawing.Size(534, 22);
+            this.urlVehicleRiserva.Size = new System.Drawing.Size(537, 22);
             this.urlVehicleRiserva.TabIndex = 21;
             this.urlVehicleRiserva.Text = "https://dati.comune.roma.it/catalog/dataset/a7dadb4a-66ae-4eff-8ded-a102064702ba/" +
     "resource/d2b123d6-8d2d-4dee-9792-f535df3dc166/download/rome_vehicle_positions.pb" +
@@ -1945,7 +1990,7 @@
             // 
             this.label6.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(974, 208);
+            this.label6.Location = new System.Drawing.Point(976, 208);
             this.label6.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(55, 16);
@@ -1956,7 +2001,7 @@
             // 
             this.label7.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(883, 208);
+            this.label7.Location = new System.Drawing.Point(885, 208);
             this.label7.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label7.Name = "label7";
             this.label7.Size = new System.Drawing.Size(41, 16);
@@ -1970,13 +2015,13 @@
             this.urlVehicle.Location = new System.Drawing.Point(165, 149);
             this.urlVehicle.Margin = new System.Windows.Forms.Padding(4);
             this.urlVehicle.Name = "urlVehicle";
-            this.urlVehicle.Size = new System.Drawing.Size(534, 22);
+            this.urlVehicle.Size = new System.Drawing.Size(537, 22);
             this.urlVehicle.TabIndex = 1;
             // 
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(70, 153);
+            this.label2.Location = new System.Drawing.Point(69, 153);
             this.label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(87, 16);
@@ -1990,7 +2035,7 @@
             this.urlAlert.Location = new System.Drawing.Point(165, 210);
             this.urlAlert.Margin = new System.Windows.Forms.Padding(4);
             this.urlAlert.Name = "urlAlert";
-            this.urlAlert.Size = new System.Drawing.Size(534, 22);
+            this.urlAlert.Size = new System.Drawing.Size(537, 22);
             this.urlAlert.TabIndex = 3;
             this.urlAlert.Text = "https://romamobilita.it/sites/default/files/rome_rtgtfs_service_alerts_feed.pb";
             // 
@@ -1998,7 +2043,7 @@
             // 
             this.label5.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(886, 183);
+            this.label5.Location = new System.Drawing.Point(888, 183);
             this.label5.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(71, 16);
@@ -2008,7 +2053,7 @@
             // secondi
             // 
             this.secondi.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.secondi.Location = new System.Drawing.Point(929, 205);
+            this.secondi.Location = new System.Drawing.Point(932, 206);
             this.secondi.Margin = new System.Windows.Forms.Padding(4);
             this.secondi.Maximum = new decimal(new int[] {
             59,
@@ -2027,10 +2072,10 @@
             // minuti
             // 
             this.minuti.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.minuti.Location = new System.Drawing.Point(834, 205);
+            this.minuti.Location = new System.Drawing.Point(837, 206);
             this.minuti.Margin = new System.Windows.Forms.Padding(4);
             this.minuti.Name = "minuti";
-            this.minuti.Size = new System.Drawing.Size(46, 22);
+            this.minuti.Size = new System.Drawing.Size(45, 22);
             this.minuti.TabIndex = 15;
             // 
             // tableLayoutPanel1
@@ -2050,29 +2095,29 @@
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 1;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(1033, 363);
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(1036, 363);
             this.tableLayoutPanel1.TabIndex = 24;
             // 
             // textBox3
             // 
             this.textBox3.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.textBox3.Location = new System.Drawing.Point(417, 4);
+            this.textBox3.Location = new System.Drawing.Point(418, 4);
             this.textBox3.Margin = new System.Windows.Forms.Padding(4);
             this.textBox3.Multiline = true;
             this.textBox3.Name = "textBox3";
             this.textBox3.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.textBox3.Size = new System.Drawing.Size(301, 355);
+            this.textBox3.Size = new System.Drawing.Size(302, 355);
             this.textBox3.TabIndex = 9;
             // 
             // textBox4
             // 
             this.textBox4.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.textBox4.Location = new System.Drawing.Point(726, 4);
+            this.textBox4.Location = new System.Drawing.Point(728, 4);
             this.textBox4.Margin = new System.Windows.Forms.Padding(4);
             this.textBox4.Multiline = true;
             this.textBox4.Name = "textBox4";
             this.textBox4.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.textBox4.Size = new System.Drawing.Size(303, 355);
+            this.textBox4.Size = new System.Drawing.Size(304, 355);
             this.textBox4.TabIndex = 10;
             // 
             // tableLayoutPanel3
@@ -2088,7 +2133,7 @@
             this.tableLayoutPanel3.RowCount = 2;
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 41.84397F));
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 58.15603F));
-            this.tableLayoutPanel3.Size = new System.Drawing.Size(413, 363);
+            this.tableLayoutPanel3.Size = new System.Drawing.Size(414, 363);
             this.tableLayoutPanel3.TabIndex = 11;
             // 
             // textBox2
@@ -2097,7 +2142,7 @@
             this.textBox2.Location = new System.Drawing.Point(4, 155);
             this.textBox2.Margin = new System.Windows.Forms.Padding(4);
             this.textBox2.Name = "textBox2";
-            this.textBox2.Size = new System.Drawing.Size(405, 204);
+            this.textBox2.Size = new System.Drawing.Size(406, 204);
             this.textBox2.TabIndex = 28;
             this.textBox2.Text = "";
             this.textBox2.WordWrap = false;
@@ -2113,7 +2158,7 @@
             this.textBox1.Multiline = true;
             this.textBox1.Name = "textBox1";
             this.textBox1.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBox1.Size = new System.Drawing.Size(405, 143);
+            this.textBox1.Size = new System.Drawing.Size(406, 143);
             this.textBox1.TabIndex = 4;
             // 
             // tabMainForm
@@ -2132,7 +2177,7 @@
             this.tabMainForm.Margin = new System.Windows.Forms.Padding(4);
             this.tabMainForm.Name = "tabMainForm";
             this.tabMainForm.SelectedIndex = 0;
-            this.tabMainForm.Size = new System.Drawing.Size(1053, 922);
+            this.tabMainForm.Size = new System.Drawing.Size(1056, 922);
             this.tabMainForm.TabIndex = 27;
             this.tabMainForm.SelectedIndexChanged += new System.EventHandler(this.TabControl1_SelectedIndexChanged);
             // 
@@ -2140,9 +2185,10 @@
             // 
             this.tabPage2.Controls.Add(this.splitContainer1);
             this.tabPage2.Location = new System.Drawing.Point(4, 25);
+            this.tabPage2.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage2.Size = new System.Drawing.Size(1045, 893);
+            this.tabPage2.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.tabPage2.Size = new System.Drawing.Size(1048, 893);
             this.tabPage2.TabIndex = 8;
             this.tabPage2.Text = "Statistiche GTFS STATIC";
             this.tabPage2.UseVisualStyleBackColor = true;
@@ -2150,7 +2196,8 @@
             // splitContainer1
             // 
             this.splitContainer1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.splitContainer1.Location = new System.Drawing.Point(3, 3);
+            this.splitContainer1.Location = new System.Drawing.Point(3, 2);
+            this.splitContainer1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.splitContainer1.Name = "splitContainer1";
             this.splitContainer1.Orientation = System.Windows.Forms.Orientation.Horizontal;
             // 
@@ -2161,7 +2208,7 @@
             // splitContainer1.Panel2
             // 
             this.splitContainer1.Panel2.Controls.Add(this.advancedDataGridView3);
-            this.splitContainer1.Size = new System.Drawing.Size(1039, 887);
+            this.splitContainer1.Size = new System.Drawing.Size(1042, 889);
             this.splitContainer1.SplitterDistance = 272;
             this.splitContainer1.TabIndex = 0;
             // 
@@ -2171,9 +2218,9 @@
             this.plotGTFS.BackColor = System.Drawing.SystemColors.Control;
             this.plotGTFS.Dock = System.Windows.Forms.DockStyle.Fill;
             this.plotGTFS.Location = new System.Drawing.Point(0, 0);
-            this.plotGTFS.Margin = new System.Windows.Forms.Padding(5, 3, 5, 3);
+            this.plotGTFS.Margin = new System.Windows.Forms.Padding(5, 2, 5, 2);
             this.plotGTFS.Name = "plotGTFS";
-            this.plotGTFS.Size = new System.Drawing.Size(1039, 272);
+            this.plotGTFS.Size = new System.Drawing.Size(1042, 272);
             this.plotGTFS.TabIndex = 0;
             // 
             // advancedDataGridView3
@@ -2185,13 +2232,14 @@
             this.advancedDataGridView3.FilterAndSortEnabled = true;
             this.advancedDataGridView3.FilterStringChangedInvokeBeforeDatasourceUpdate = true;
             this.advancedDataGridView3.Location = new System.Drawing.Point(0, 0);
+            this.advancedDataGridView3.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.advancedDataGridView3.MaxFilterButtonImageHeight = 23;
             this.advancedDataGridView3.Name = "advancedDataGridView3";
             this.advancedDataGridView3.ReadOnly = true;
             this.advancedDataGridView3.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.advancedDataGridView3.RowHeadersWidth = 51;
             this.advancedDataGridView3.RowTemplate.Height = 24;
-            this.advancedDataGridView3.Size = new System.Drawing.Size(1039, 611);
+            this.advancedDataGridView3.Size = new System.Drawing.Size(1042, 613);
             this.advancedDataGridView3.SortStringChangedInvokeBeforeDatasourceUpdate = true;
             this.advancedDataGridView3.TabIndex = 0;
             // 
@@ -2199,9 +2247,10 @@
             // 
             this.tabPage1.Controls.Add(this.GridAvvisi);
             this.tabPage1.Location = new System.Drawing.Point(4, 25);
+            this.tabPage1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage1.Size = new System.Drawing.Size(1045, 893);
+            this.tabPage1.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.tabPage1.Size = new System.Drawing.Size(1048, 893);
             this.tabPage1.TabIndex = 7;
             this.tabPage1.Text = "Avvisi";
             this.tabPage1.UseVisualStyleBackColor = true;
@@ -2229,7 +2278,8 @@
             this.GridAvvisi.Dock = System.Windows.Forms.DockStyle.Fill;
             this.GridAvvisi.FilterAndSortEnabled = true;
             this.GridAvvisi.FilterStringChangedInvokeBeforeDatasourceUpdate = true;
-            this.GridAvvisi.Location = new System.Drawing.Point(3, 3);
+            this.GridAvvisi.Location = new System.Drawing.Point(3, 2);
+            this.GridAvvisi.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.GridAvvisi.MaxFilterButtonImageHeight = 23;
             this.GridAvvisi.Name = "GridAvvisi";
             this.GridAvvisi.ReadOnly = true;
@@ -2237,7 +2287,7 @@
             this.GridAvvisi.RowHeadersWidth = 51;
             this.GridAvvisi.RowTemplate.Height = 24;
             this.GridAvvisi.ShowEditingIcon = false;
-            this.GridAvvisi.Size = new System.Drawing.Size(1039, 887);
+            this.GridAvvisi.Size = new System.Drawing.Size(1042, 889);
             this.GridAvvisi.SortStringChangedInvokeBeforeDatasourceUpdate = true;
             this.GridAvvisi.TabIndex = 0;
             this.GridAvvisi.SortStringChanged += new System.EventHandler<Zuby.ADGV.AdvancedDataGridView.SortEventArgs>(this.GridAvvisi_SortStringChanged);
@@ -2248,7 +2298,7 @@
             this.buttonVerificaAggiornamenti.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.buttonVerificaAggiornamenti.Image = global::AtacFeed.Properties.Resources.available_updates_16;
             this.buttonVerificaAggiornamenti.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.buttonVerificaAggiornamenti.Location = new System.Drawing.Point(1077, 33);
+            this.buttonVerificaAggiornamenti.Location = new System.Drawing.Point(1089, 33);
             this.buttonVerificaAggiornamenti.Margin = new System.Windows.Forms.Padding(4);
             this.buttonVerificaAggiornamenti.Name = "buttonVerificaAggiornamenti";
             this.buttonVerificaAggiornamenti.Size = new System.Drawing.Size(144, 46);
@@ -2256,6 +2306,23 @@
             this.buttonVerificaAggiornamenti.Text = "   Verifica\r\n  Aggiornamenti";
             this.buttonVerificaAggiornamenti.UseVisualStyleBackColor = true;
             this.buttonVerificaAggiornamenti.Click += new System.EventHandler(this.Button1_Click);
+            // 
+            // buttonStop
+            // 
+            this.buttonStop.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.buttonStop.BackgroundImage = global::AtacFeed.Properties.Resources.stop_dis;
+            this.buttonStop.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.buttonStop.Enabled = false;
+            this.buttonStop.FlatAppearance.BorderSize = 0;
+            this.buttonStop.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.buttonStop.ForeColor = System.Drawing.Color.Black;
+            this.buttonStop.Location = new System.Drawing.Point(1129, 886);
+            this.buttonStop.Margin = new System.Windows.Forms.Padding(4);
+            this.buttonStop.Name = "buttonStop";
+            this.buttonStop.Size = new System.Drawing.Size(67, 57);
+            this.buttonStop.TabIndex = 0;
+            this.buttonStop.UseVisualStyleBackColor = true;
+            this.buttonStop.Click += new System.EventHandler(this.ResetAcquisizioneAsync);
             // 
             // buttonPlayPause
             // 
@@ -2265,39 +2332,13 @@
             this.buttonPlayPause.FlatAppearance.BorderSize = 0;
             this.buttonPlayPause.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.buttonPlayPause.ForeColor = System.Drawing.Color.Black;
-            this.buttonPlayPause.Location = new System.Drawing.Point(1117, 791);
+            this.buttonPlayPause.Location = new System.Drawing.Point(1129, 821);
             this.buttonPlayPause.Margin = new System.Windows.Forms.Padding(4);
             this.buttonPlayPause.Name = "buttonPlayPause";
             this.buttonPlayPause.Size = new System.Drawing.Size(67, 57);
             this.buttonPlayPause.TabIndex = 0;
             this.buttonPlayPause.UseVisualStyleBackColor = true;
             this.buttonPlayPause.Click += new System.EventHandler(this.ButtonPlayPause_Click);
-            // 
-            // checkResetSempre
-            // 
-            this.checkResetSempre.AutoSize = true;
-            this.checkResetSempre.Location = new System.Drawing.Point(373, 93);
-            this.checkResetSempre.Margin = new System.Windows.Forms.Padding(4);
-            this.checkResetSempre.Name = "checkResetSempre";
-            this.checkResetSempre.Size = new System.Drawing.Size(191, 20);
-            this.checkResetSempre.TabIndex = 49;
-            this.checkResetSempre.Text = "Reset ad ogni acquisizione";
-            this.checkResetSempre.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.checkResetSempre.UseVisualStyleBackColor = true;
-            this.checkResetSempre.Visible = false;
-            // 
-            // checkTuttoPercorso
-            // 
-            this.checkTuttoPercorso.AutoSize = true;
-            this.checkTuttoPercorso.Location = new System.Drawing.Point(373, 73);
-            this.checkTuttoPercorso.Margin = new System.Windows.Forms.Padding(4);
-            this.checkTuttoPercorso.Name = "checkTuttoPercorso";
-            this.checkTuttoPercorso.Size = new System.Drawing.Size(261, 20);
-            this.checkTuttoPercorso.TabIndex = 14;
-            this.checkTuttoPercorso.Text = "Traccia la vettura lungo tutto il percorso";
-            this.checkTuttoPercorso.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.checkTuttoPercorso.UseVisualStyleBackColor = true;
-            this.checkTuttoPercorso.Visible = false;
             // 
             // dataGridViewTextBoxColumn34
             // 
@@ -2827,7 +2868,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.Control;
-            this.ClientSize = new System.Drawing.Size(1232, 953);
+            this.ClientSize = new System.Drawing.Size(1244, 953);
             this.Controls.Add(this.label38);
             this.Controls.Add(this.label40);
             this.Controls.Add(this.labelLetture);
@@ -2858,7 +2899,7 @@
             this.Controls.Add(this.labelBusAtac);
             this.Controls.Add(this.labelVer);
             this.Controls.Add(this.buttonVerificaAggiornamenti);
-            this.Controls.Add(this.button4);
+            this.Controls.Add(this.buttonStop);
             this.Controls.Add(this.label24);
             this.Controls.Add(this.label14);
             this.Controls.Add(this.labelPonderatiTPL);
@@ -2870,9 +2911,9 @@
             this.Controls.Add(this.labelTotaleMatricolaATAC);
             this.Controls.Add(this.label17);
             this.Controls.Add(this.label11);
-            this.Controls.Add(this.label13);
+            this.Controls.Add(this.labelGestorePrincipale);
             this.Controls.Add(this.labelTot);
-            this.Controls.Add(this.label15);
+            this.Controls.Add(this.labelAltriGestori);
             this.Controls.Add(this.labelTPL);
             this.Controls.Add(this.lblOraLettura);
             this.Controls.Add(this.label19);
@@ -2954,9 +2995,9 @@
         private System.Windows.Forms.Label labelFeedLetti;
         private System.Windows.Forms.Label label8;
         private System.Windows.Forms.Label label12;
-        private System.Windows.Forms.Label label13;
+        private System.Windows.Forms.Label labelGestorePrincipale;
         private System.Windows.Forms.Label labelTot;
-        private System.Windows.Forms.Label label15;
+        private System.Windows.Forms.Label labelAltriGestori;
         private System.Windows.Forms.Label labelTPL;
         private System.Windows.Forms.Label lblOraLettura;
         private System.Windows.Forms.Label label19;
@@ -2982,7 +3023,7 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn dataGridViewTextBoxColumn10;
         */
         private System.Windows.Forms.ToolTip toolTipFeedTrip;
-        private System.Windows.Forms.Button button4;
+        private System.Windows.Forms.Button buttonStop;
         private System.Windows.Forms.BindingSource extendedVehicleInfoBindingSource;
         /*
         private System.Windows.Forms.DataGridViewTextBoxColumn dataGridViewTextBoxColumn11;
@@ -3046,7 +3087,6 @@
         private System.Windows.Forms.Label label25;
         private System.Windows.Forms.Label labelFurgoncinoAtac;
         private System.Windows.Forms.Label label27;
-        private System.Windows.Forms.Label label23;
         private System.Windows.Forms.Label label26;
         private System.Windows.Forms.Label label30;
         private System.Windows.Forms.Label label31;
@@ -3203,6 +3243,9 @@
         private System.Windows.Forms.ComboBox comboCitta;
         private System.Windows.Forms.Label label20;
         private System.Windows.Forms.ComboBox comboCittaCsvFlotta;
+        private System.Windows.Forms.Button buttonCaricaDettagliPersonalizzati;
+        private System.Windows.Forms.Label label23;
+        private System.Windows.Forms.Label labelHelpDettagli;
     }
 }
 

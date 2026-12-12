@@ -18,14 +18,14 @@ namespace AtacFeed
 
         public int TotaleRighe { get; set; }
         public int TotaleIdVettura { get; set; }
-        public int TotaleMatricola { get; set; }
-        public int TotaleMatricolaAtac { get; set; }
-        public int TotaleMatricolaTpl { get; set; }
-        public int TotaleVettureAtac { get; set; }
-        public int TotaleVettureTpl { get; set; }
+        public int TotaleMatricole { get; set; }
+        public int TotaleMatricoleGestorePrincipale { get; set; }
+        public int TotaleMatricoleAltriGestori { get; set; }
+        public int TotaleVettureGestorePrincipale { get; set; }
+        public int TotaleVettureAltriGestori { get; set; }
         public int TotaleVetture { get; set; }
-        public double PonderateAtac { get; set; }
-        public double PonderateTpl { get; set; }
+        public double PonderateGestorePrincipale { get; set; }
+        public double PonderateAltriGestori { get; set; }
 
         public FeedStatisticsDto Statistiche { get; set; }
 
@@ -59,6 +59,7 @@ namespace AtacFeed
     /// </summary>
     public sealed class FeedConfigurationDto
     {
+        public string GestorePrincipale { get; set; }
         public IList<RouteOptionDto> LineeDisponibili { get; set; } = new List<RouteOptionDto>();
         public IList<AgencyRouteDto> LineePerGestore { get; set; } = new List<AgencyRouteDto>();
         public IList<AgencyDistributionDto> DistribuzioneGestori { get; set; } = new List<AgencyDistributionDto>();
@@ -125,16 +126,16 @@ namespace AtacFeed
 
     public sealed class FeedStatisticsDto
     {
-        public int RilevatoBusAtac { get; set; }
-        public int RilevatoTramAtac { get; set; }
-        public int RilevatoFilobusAtac { get; set; }
+        public int RilevatoBusGestorePrincipale { get; set; }
+        public int RilevatoTramGestorePrincipale { get; set; }
+        public int RilevatoFilobusGestorePrincipale { get; set; }
         public int RilevatoMinibusElettrici { get; set; }
         public int RilevatoFurgoncini { get; set; }
         public int RilevatoFerro { get; set; }
-        public int RilevatoAltroAtac { get; set; }
-        public int RilevatoBusTpl { get; set; }
-        public int RilevatoPullmanTpl { get; set; }
-        public int RilevatoAltroTpl { get; set; }
+        public int RilevatoAltroGestorePrincipale { get; set; }
+        public int RilevatoBusAltroGestore { get; set; }
+        public int RilevatoPullmanAltroGestore { get; set; }
+        public int RilevatoAltroAltroGestore { get; set; }
     }
 
     public sealed class ServiceStatisticDto
@@ -224,10 +225,10 @@ namespace AtacFeed
     {
         public DateTime DataOra { get; set; }
         public int TotaleAggregato { get; set; }
-        public int AggregatoAtac { get; set; }
-        public int AggregatoTpl { get; set; }
-        public int Atac { get; set; }
-        public int Tpl { get; set; }
+        public int AggregatoGestorePrincipale { get; set; }
+        public int AggregatoAltriGestori { get; set; }
+        public int GestorePrincipale { get; set; }
+        public int AltriGestori { get; set; }
         public int Rilevate { get; set; }
         public int Aggiunte { get; set; }
         public int Rimosse { get; set; }

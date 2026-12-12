@@ -29,7 +29,6 @@ namespace AtacFeed
         private Task _pollingTask;
         private bool _disposed;
         public DateTime? DataResetMonitoraggio;
-
         private bool exportXlsx = true;
         private bool exportGrafico = true;
         private bool exportAlert = true;
@@ -285,14 +284,14 @@ namespace AtacFeed
 
                 TotaleRighe = aggregatedVehicles?.Count ?? 0,
                 TotaleIdVettura = feedVehicleManager?.TotaleIdVettura ?? 0,
-                TotaleMatricola = feedVehicleManager?.TotaleMatricola ?? 0,
-                TotaleMatricolaAtac = feedVehicleManager?.TotaleMatricolaAtac ?? 0,
-                TotaleMatricolaTpl = feedVehicleManager?.TotaleMatricolaTPL ?? 0,
-                TotaleVettureAtac = totalVehicles - totalTplVehicles,
-                TotaleVettureTpl = totalTplVehicles,
+                TotaleMatricole = feedVehicleManager?.TotaleMatricole ?? 0,
+                TotaleMatricoleGestorePrincipale = feedVehicleManager?.TotaleMatricoleGestorePrincipale ?? 0,
+                TotaleMatricoleAltriGestori = feedVehicleManager?.TotaleMatricoleAltriGestori ?? 0,
+                TotaleVettureGestorePrincipale = totalVehicles - totalTplVehicles,
+                TotaleVettureAltriGestori = totalTplVehicles,
                 TotaleVetture = totalVehicles,
-                PonderateAtac = feedVehicleManager?.PonderateAtac ?? 0,
-                PonderateTpl = feedVehicleManager?.PonderateTPL ?? 0,
+                PonderateGestorePrincipale = feedVehicleManager?.PonderateGestorePrincipale ?? 0,
+                PonderateAltriGestori = feedVehicleManager?.PonderateAltriGestori ?? 0,
 
                 Statistiche = MapStatistics(feedVehicleManager?.StatisticheAttuali),
                 VeicoliAttuali = MapVehicles(currentVehicles),
@@ -321,7 +320,7 @@ namespace AtacFeed
             var vehicleManager = _vehicleManager;
             try
             {
-                vehicleManager.GTFS_RSM = new GTFS_RSM(Path.Combine("Config", "GTFS_Static"), suffixDettagliVettura);
+                vehicleManager.CityTransitData = new CityTransitData(Path.Combine("Config", "GTFS_Static"), suffixDettagliVettura);
             }
             catch (Exception ex)
             {
@@ -330,16 +329,63 @@ namespace AtacFeed
 
             try
             {
-                vehicleManager.GTFS_RSM.LeggiRegoleMonitoraggio(monitorRulesFile);
+                vehicleManager.CityTransitData.LeggiRegoleMonitoraggio(monitorRulesFile);
             }
             catch (Exception ex)
             {
                 Log.Information(ex, "Nessuna RegoleMonitoraggio");
             }
 
-            bool alertsLoaded = vehicleManager.GTFS_RSM.LeggiAlertDaControllare(alertRulesPath);
-            int weightedCriteriaResult = vehicleManager.GTFS_RSM.LeggiCriteriMediaPonderata(weightedCriteriaFile);
-            return MapConfiguration(vehicleManager.GTFS_RSM, alertsLoaded, weightedCriteriaResult);
+            bool alertsLoaded = vehicleManager.CityTransitData.LeggiAlertDaControllare(alertRulesPath);
+            int weightedCriteriaResult = vehicleManager.CityTransitData.LeggiCriteriMediaPonderata(weightedCriteriaFile);
+            return MapConfiguration(vehicleManager.CityTransitData, alertsLoaded, weightedCriteriaResult);
+        }
+
+        public FeedConfigurationDto ReloadStaticConfiguration(string suffixDettagliVettura)
+        {
+            string monitorRulesFile = Path.Combine("Config", "MonitoraggioLinee", "RegoleMonitoraggio_yes.txt");
+            string alertRulesPath = Path.Combine("Config", "Regole_Alert");
+            string weightedCriteriaFile = Path.Combine("Config", "CriterioMediaPonderata.txt");
+
+            var gtfs = new CityTransitData(Path.Combine("Config", "GTFS_Static"), suffixDettagliVettura);
+            if (gtfs.StaticData?.Routes == null || !gtfs.StaticData.Routes.Any())
+                throw new InvalidDataException("Il GTFS statico caricato non contiene linee.");
+
+            _vehicleManager.CityTransitData = gtfs;
+            gtfs.LeggiRegoleMonitoraggio(monitorRulesFile);
+            bool alertsLoaded = gtfs.LeggiAlertDaControllare(alertRulesPath);
+            int weightedCriteriaResult = gtfs.LeggiCriteriMediaPonderata(weightedCriteriaFile);
+            return MapConfiguration(gtfs, alertsLoaded, weightedCriteriaResult);
+        }
+
+        public bool ValidateStaticConfiguration(string expectedUrl, out string errorMessage)
+        {
+            string staticDirectory = Path.Combine("Config", "GTFS_Static");
+            string archivePath = Path.Combine(staticDirectory, "GTFS.zip");
+            string sourcePath = Path.Combine(staticDirectory, "GTFS.source-url");
+
+            if (!File.Exists(archivePath))
+            {
+                errorMessage = "GTFS statico non scaricato. Scaricare il GTFS della città selezionata prima di avviare il monitoraggio.";
+                return false;
+            }
+
+            if (!File.Exists(sourcePath) ||
+                !string.Equals(File.ReadAllText(sourcePath).Trim(), expectedUrl?.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                errorMessage = "Il GTFS statico scaricato non corrisponde alla città o all'URL configurato. Scaricare il GTFS corretto prima di avviare il monitoraggio.";
+                return false;
+            }
+
+            var staticData = _vehicleManager.CityTransitData?.StaticData;
+            if (staticData?.Routes == null || !staticData.Routes.Any())
+            {
+                errorMessage = "Il GTFS statico non è stato caricato correttamente o non contiene linee.";
+                return false;
+            }
+
+            errorMessage = null;
+            return true;
         }
 
         /// <summary>
@@ -347,12 +393,12 @@ namespace AtacFeed
         /// </summary>
         public void ConfigureVehicleDetails(string suffixDettagliVettura)
         {
-            _vehicleManager?.GTFS_RSM?.LeggiDettagliVettura(suffixDettagliVettura);
+            _vehicleManager?.CityTransitData?.LeggiDettagliVettura(suffixDettagliVettura);
         }
 
         public FeedConfigurationDto ReloadAlertConfiguration(string alertRulesPath, string weightedCriteriaFile)
         {
-            var gtfs = _vehicleManager?.GTFS_RSM;
+            var gtfs = _vehicleManager?.CityTransitData;
             if (gtfs == null)
                 return new FeedConfigurationDto();
 
@@ -361,10 +407,11 @@ namespace AtacFeed
             return MapConfiguration(gtfs, alertsLoaded, weightedCriteriaResult);
         }
 
-        private static FeedConfigurationDto MapConfiguration(GTFS_RSM gtfs, bool alertsLoaded, int weightedCriteriaResult)
+        private static FeedConfigurationDto MapConfiguration(CityTransitData gtfs, bool alertsLoaded, int weightedCriteriaResult)
         {
             var result = new FeedConfigurationDto
             {
+                GestorePrincipale = gtfs?.GestorePrincipale,
                 LetturaAlertRiuscita = alertsLoaded,
                 EsitoCriteriMediaPonderata = weightedCriteriaResult
             };
@@ -496,16 +543,16 @@ namespace AtacFeed
 
             return new FeedStatisticsDto
             {
-                RilevatoBusAtac = statistics.RilevatoBusAtac,
-                RilevatoTramAtac = statistics.RilevatoTramAtac,
-                RilevatoFilobusAtac = statistics.RilevatoFilobusAtac,
+                RilevatoBusGestorePrincipale = statistics.RilevatoBusGestorePrincipale,
+                RilevatoTramGestorePrincipale = statistics.RilevatoTramGestorePrincipale,
+                RilevatoFilobusGestorePrincipale = statistics.RilevatoFilobusGestorePrincipale,
                 RilevatoMinibusElettrici = statistics.RilevatoMinibusElettrici,
                 RilevatoFurgoncini = statistics.RilevatoFurgoncini,
                 RilevatoFerro = statistics.RilevatoFerro,
-                RilevatoAltroAtac = statistics.RilevatoAltroAtac,
-                RilevatoBusTpl = statistics.RilevatoBusTpl,
-                RilevatoPullmanTpl = statistics.RilevatoPullmanTpl,
-                RilevatoAltroTpl = statistics.RilevatoAltroTpl
+                RilevatoAltroGestorePrincipale = statistics.RilevatoAltroGestorePrincipale,
+                RilevatoBusAltroGestore = statistics.RilevatoBusAltroGestore,
+                RilevatoPullmanAltroGestore = statistics.RilevatoPullmanAltroGestore,
+                RilevatoAltroAltroGestore = statistics.RilevatoAltroAltroGestore
             };
         }
 
@@ -527,7 +574,7 @@ namespace AtacFeed
             if (vehicleManager == null)
                 return issues;
 
-            if (vehicleManager.FeedEntities != null && vehicleManager.GTFS_RSM?.ElencoLineaAgenzia != null)
+            if (vehicleManager.FeedEntities != null && vehicleManager.CityTransitData?.ElencoLineaAgenzia != null)
             {
                 foreach (string routeId in vehicleManager.LineeAnomale())
                 {
@@ -651,7 +698,7 @@ namespace AtacFeed
         private static IList<AlertRuleGroupDto> MapAlertGroups(FeedVehicleManager vehicleManager)
         {
             var groups = new List<AlertRuleGroupDto>();
-            List<AlertDaControllare> configuredAlerts = vehicleManager?.GTFS_RSM?.AlertsDaControllare;
+            List<AlertDaControllare> configuredAlerts = vehicleManager?.CityTransitData?.AlertsDaControllare;
             if (configuredAlerts == null)
                 return groups;
 
@@ -746,10 +793,10 @@ namespace AtacFeed
                 {
                     DataOra = point.DateTime,
                     TotaleAggregato = point.Aggregate,
-                    AggregatoAtac = point.AggregateAtac,
-                    AggregatoTpl = point.AggregateTPL,
-                    Atac = point.Atac,
-                    Tpl = point.TPL,
+                    AggregatoGestorePrincipale = point.AggregateGestorePrincipale,
+                    AggregatoAltriGestori = point.AggregateAltriGestori,
+                    GestorePrincipale = point.GestorePrincipale,
+                    AltriGestori = point.AltriGestori,
                     Rilevate = point.Rilevate,
                     Aggiunte = point.Aggiunte,
                     Rimosse = point.Tolte
@@ -851,6 +898,31 @@ namespace AtacFeed
             }
         }
 
+        public async Task StopAutoRefreshAsync()
+        {
+            Task pollingTask;
+            lock (_sync)
+            {
+                pollingTask = _pollingTask;
+                if (_cts != null && !_cts.IsCancellationRequested)
+                    _cts.Cancel();
+
+                _pollingTask = null;
+                _cts = null;
+            }
+
+            if (pollingTask != null)
+            {
+                try
+                {
+                    await pollingTask.ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                }
+            }
+        }
+
         /// <summary>
         /// Indica se è in corso un monitoraggio automatico (polling).
         /// Restituisce true quando esiste un task di polling attivo e non è stato cancellato.
@@ -898,7 +970,7 @@ namespace AtacFeed
         /// </summary>
         public List<AlertDaControllare> GetAlertsSnapshot()
         {
-            var src = _vehicleManager.GTFS_RSM?.AlertsDaControllare;
+            var src = _vehicleManager.CityTransitData?.AlertsDaControllare;
             if (src == null) 
                 return new List<AlertDaControllare>();
             lock (_sync)
@@ -949,10 +1021,6 @@ namespace AtacFeed
                 {
                     FileInfo file = new FileInfo(Path.Combine("OUTPUT", fileName + ".xlsx"));                    
                     await SaveAs(file);
-                    if (DataResetMonitoraggio.HasValue)
-                    {
-
-                    }
                 }
                 catch (Exception e)
                 {
@@ -1010,8 +1078,8 @@ namespace AtacFeed
 
                                 ExcelLineChart lineChartATAC = workSheet.Drawings.AddChart("lineChartATAC", eChartType.Line) as ExcelLineChart;
                                 ExcelLineChart lineChartTPL = workSheet.Drawings.AddChart("lineChartTPL", eChartType.Line) as ExcelLineChart;
-                                lineChartATAC.Title.Text = string.Format("Vetture Rilevate ATAC {0:dd-MM-yyyy [HH:mm:ss}-{1:HH:mm:ss}] ", _vehicleManager.FirstDataFeed, _vehicleManager.LastDataFeed);
-                                lineChartTPL.Title.Text = string.Format("Vetture Rilevate  TPL {0:dd-MM-yyyy [HH:mm:ss}-{1:HH:mm:ss}] ", _vehicleManager.FirstDataFeed, _vehicleManager.LastDataFeed);
+                                lineChartATAC.Title.Text = string.Format("Vetture Rilevate {0} {1:dd-MM-yyyy [HH:mm:ss}-{2:HH:mm:ss}] ", _vehicleManager.CityTransitData.GestorePrincipale, _vehicleManager.FirstDataFeed, _vehicleManager.LastDataFeed);
+                                lineChartTPL.Title.Text = string.Format("Vetture Rilevate Altri gestori {0:dd-MM-yyyy [HH:mm:ss}-{1:HH:mm:ss}] ", _vehicleManager.FirstDataFeed, _vehicleManager.LastDataFeed);
 
                                 ExcelRangeBase rangeLabel = range.Offset(1, 0, _vehicleManager.ElencoVettureGrafico.Count, 1);
                                 ExcelRangeBase range1 = range.Offset(1, 2, _vehicleManager.ElencoVettureGrafico.Count, 1);
@@ -1047,7 +1115,7 @@ namespace AtacFeed
 
                             if (exportAlert && exportAlertEnabled)
                             {
-                                foreach (AlertDaControllare alertDaControllare in _vehicleManager.GTFS_RSM.AlertsDaControllare)
+                                foreach (AlertDaControllare alertDaControllare in _vehicleManager.CityTransitData.AlertsDaControllare)
                                 {
                                     excelSheetName = alertDaControllare.Name;
                                     ElaboraSheet(excel, excelSheetName, alertDaControllare.ViolazioniAlert, dateFormat: "HH:mm:ss");

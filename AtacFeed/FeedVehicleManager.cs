@@ -10,42 +10,30 @@ namespace AtacFeed
     public class FeedVehicleManager : BaseFeedManager
     {
         public List<FeedEntity> FeedEntities { get; set; }
-
         public List<ExtendedVehicleInfo> ElencoVetture { get; set; }
         public List<ExtendedVehicleInfo> ElencoPrecedente;
-
         public List<ExtendedVehicleInfo> ElencoAggregatoVetture;
         public List<ExtendedVehicleInfo> ElencoAggregatoPrecedente;
         public List<ErroriGTFS> AnomaliaGTFS;
-
         public List<ExtendedVehicleInfo> VettureSenzaMatricola() => ElencoVetture.Where(x => string.IsNullOrEmpty(x.Matricola) || string.IsNullOrEmpty(x.IdVettura)).ToList();
-        public List<string> LineeAnomale() => FeedEntities.Select(x => x.Vehicle.Trip?.RouteId).Distinct().OrderBy(q => q).Where(p => !GTFS_RSM.ElencoLineaAgenzia.Any(p2 => p2.Route.Id == p)).ToList();
-
-
-        public GTFS_RSM GTFS_RSM { get; set; }
+        public List<string> LineeAnomale() => FeedEntities.Select(x => x.Vehicle.Trip?.RouteId).Distinct().OrderBy(q => q).Where(p => !CityTransitData.ElencoLineaAgenzia.Any(p2 => p2.Route.Id == p)).ToList();
+        public CityTransitData CityTransitData { get; set; }
         public List<LineaMonitorata> ViolazioniLeneeMonitorate() => ElencoLineeMonitorate.Where(riga => !riga.OraUltimaViolazione.HasValue || (riga.OraUltimaViolazione.GetValueOrDefault(LastDataFeed.GetValueOrDefault()) - riga.OraPrimaViolazione.GetValueOrDefault(DateTime.MinValue)).TotalMinutes > riga.TempoBonus).ToList();
-
-        public int TotaleMatricola;
+        public int TotaleMatricole;
         public int TotaleIdVettura;
-
-        public int TotaleMatricolaAtac;
-        public int TotaleMatricolaTPL;
-
-        public double PonderateAtac = 0;
-        public double PonderateTPL = 0;
-
+        public int TotaleMatricoleGestorePrincipale;
+        public int TotaleMatricoleAltriGestori;
+        public double PonderateGestorePrincipale = 0;
+        public double PonderateAltriGestori = 0;
         public List<LineaMonitorata> ElencoLineeMonitorate;
-
         public List<ViolazioneAlert> ViolazioniAlertAttuali;
         public Statistiche StatisticheAttuali;
-
         public List<ExtendedVehicleInfo> VettureTolte;
         public List<ExtendedVehicleInfo> VettureAggiunte;
         public List<ExtendedVehicleInfo> VettureFresche;
         public List<ExtendedVehicleInfo> PartenzaAvanzata;
         public List<ExtendedVehicleInfo> VettureRiagganciate;
         public List<ErroriGTFS> PercorsoAnomalo;
-
         public List<RunTimeValueAlert> ElencoVettureSovraffollate;
         public List<MonitoraggioVettureGrafico> ElencoVettureGrafico;
         public FeedVehicleManager()
@@ -58,7 +46,6 @@ namespace AtacFeed
             ElencoVettureSovraffollate = new List<RunTimeValueAlert>();
             ElencoVettureGrafico = new List<MonitoraggioVettureGrafico>();
         }
-
         public List<RunTimeValueAlert> GetBusPieni() => ElencoVetture
                 .Where(x => x.OccupancyStatus >= VehiclePosition.OccupancyStatus.Full)
                 .Select(x => new RunTimeValueAlert(
@@ -86,27 +73,27 @@ namespace AtacFeed
         //    // Saniamo FeedEntities con RouteId null, recuperandolo tramite Routes
         //    foreach (FeedEntity entity in FeedEntities.Where(v => string.IsNullOrEmpty(v.Vehicle.Trip?.RouteId)))
         //    {
-        //        var routeId = GTFS_RSM.StaticData.Trips.Where(x => x.Id == entity.Vehicle.Trip.TripId).FirstOrDefault();
+        //        var routeId = CityTransitData.StaticData.Trips.Where(x => x.Id == entity.Vehicle.Trip.TripId).FirstOrDefault();
         //        entity.Vehicle.Trip.RouteId = routeId?.RouteId ?? string.Empty;
         //    }
-        //    //var ff = GTFS_RSM.StaticData.Routes.Where(x => x.ShortName== "246").FirstOrDefault();
+        //    //var ff = CityTransitData.StaticData.Routes.Where(x => x.ShortName== "246").FirstOrDefault();
         //    ElencoVetture = (from fe in FeedEntities
         //                         .GroupJoin(
-        //                             inner: GTFS_RSM.ElencoLineaAgenzia,
+        //                             inner: CityTransitData.ElencoLineaAgenzia,
         //                             outerKeySelector: v => v.Vehicle.Trip?.RouteId,
         //                             innerKeySelector: l => l.Route.Id,
         //                             resultSelector: (v, l) => (v.Vehicle, Linea: l.FirstOrDefault()))
         //                         .GroupJoin(
-        //                             inner: GTFS_RSM.ElencoDettagliVettura,
+        //                             inner: CityTransitData.ElencoDettagliVettura,
         //                             outerKeySelector: o2 => o2.Vehicle.Vehicle?.Label.Trim(),
         //                             innerKeySelector: i2 => i2.Matricola,
         //                             resultSelector: (o2, i2) => (o2.Linea, o2.Vehicle, DettagliVettura: i2.FirstOrDefault()))
         //                         .GroupJoin(
-        //                             inner: GTFS_RSM.StaticData.Stops,
+        //                             inner: CityTransitData.StaticData.Stops,
         //                             outerKeySelector: z => z.Vehicle.StopId,
         //                             innerKeySelector: y => y.Code,
         //                             resultSelector: (z, y) => (z.Linea, z.Vehicle, z.DettagliVettura, NomeFermata: y.FirstOrDefault()))
-        //                     from trip in GTFS_RSM.StaticData.Trips
+        //                     from trip in CityTransitData.StaticData.Trips
         //                                    .Where(x => x.Id == fe.Vehicle.Trip?.TripId)
         //                                    .DefaultIfEmpty()
         //                     select (fe.Linea, fe.Vehicle, fe.DettagliVettura, fe.NomeFermata, trip?.Headsign, trip?.Direction)
@@ -196,10 +183,10 @@ namespace AtacFeed
         //    //var group_RouteType= 
         //    //    from vetture in ElencoVetture
 
-        //    //    join route in GTFS_RSM.StaticData.Routes
+        //    //    join route in CityTransitData.StaticData.Routes
         //    //    on vetture.RouteId equals route.Id
 
-        //    //    join agency in GTFS_RSM.StaticData.Agencies
+        //    //    join agency in CityTransitData.StaticData.Agencies
         //    //    on route.AgencyId equals agency.Id
 
         //    //    select new { route, agency } 
@@ -217,13 +204,13 @@ namespace AtacFeed
 
         //    List<ServizioRaggruppato> group_RouteType2 = ElencoVetture
         //        .Join(
-        //            GTFS_RSM.StaticData.Routes,
+        //            CityTransitData.StaticData.Routes,
         //            outerKeySelector: v => v.RouteId,
         //            innerKeySelector: l => l.Id,
         //            resultSelector: (v, l) => new { l }
         //        )
         //        .Join(
-        //            GTFS_RSM.StaticData.Agencies,
+        //            CityTransitData.StaticData.Agencies,
         //            o2 => o2.l.AgencyId,
         //            i2 => i2.Id,
         //            (o2, i2) => new { i2.Name, o2.l.Type, i2.Id }
@@ -273,7 +260,7 @@ namespace AtacFeed
         //    int giornosettimana = (int)LastDataFeed.Value.DayOfWeek;
         //    TimeSpan oraFeed = LastDataFeed.Value.TimeOfDay;
 
-        //    if (GTFS_RSM.RegoleMonitoraggio?.Count > 0)
+        //    if (CityTransitData.RegoleMonitoraggio?.Count > 0)
         //    {
         //        var vettureSuLinea = ElencoVetture
         //        .GroupBy(c => c.Linea)
@@ -286,7 +273,7 @@ namespace AtacFeed
         //        .OrderByDescending(c => c.date);
 
 
-        //        IEnumerable<RegolaMonitoraggio> regoleApplicabili = from regolaMonitoraggio in GTFS_RSM.RegoleMonitoraggio
+        //        IEnumerable<RegolaMonitoraggio> regoleApplicabili = from regolaMonitoraggio in CityTransitData.RegoleMonitoraggio
         //                                                            where regolaMonitoraggio.Giorno.Contains(giornosettimana.ToString())
         //                                                                  && regolaMonitoraggio.Da < oraFeed
         //                                                                  && oraFeed <= regolaMonitoraggio.A.GetValueOrDefault(oraFeed)
@@ -420,7 +407,7 @@ namespace AtacFeed
         //    #region Controllo Custom Alert
         //    try
         //    {
-        //        foreach (var alert in GTFS_RSM.AlertsDaControllare)
+        //        foreach (var alert in CityTransitData.AlertsDaControllare)
         //        {
         //            IEnumerable<RegolaAlert> regoleAlertApplicabili = from regoleAlert in alert.RegoleAlert //gruppoRegoleAlert
         //                                                              where regoleAlert.Giorno.Contains(giornosettimana.ToString())
@@ -597,13 +584,13 @@ namespace AtacFeed
         //    #region Calcolo Media Ponderata            
         //    if (VettureAggiunte.Count > 0 || VettureTolte.Count > 0 || ElencoPrecedente.Count == 0 || ElencoVetture.Count > 0)
         //    {
-        //        int campioniNecessari = GTFS_RSM.CriteriMediaPonderata.Sum(x => x.NumeroCampioni);
+        //        int campioniNecessari = CityTransitData.CriteriMediaPonderata.Sum(x => x.NumeroCampioni);
         //        if (ElencoVettureGrafico.Count >= campioniNecessari)
         //        {
         //            PonderateAtac = 0;
         //            PonderateTPL = 0;
         //            int startIndex = ElencoVettureGrafico.Count;
-        //            foreach (var item in GTFS_RSM.CriteriMediaPonderata)
+        //            foreach (var item in CityTransitData.CriteriMediaPonderata)
         //            {
         //                int numeroCampioni = item.NumeroCampioni;
         //                startIndex -= numeroCampioni;
@@ -630,7 +617,6 @@ namespace AtacFeed
 
         //    return ecc;
         //}
-
         #endregion
 
         public Exception ElaboraUltimoFeedValido(string filtroLinea, bool filtroTripVuoti, bool filtroTuttoPercorso, bool raggruppalineaRegola, bool nonRaggruppare)
@@ -638,7 +624,7 @@ namespace AtacFeed
             Exception ecc = null;
 
             // micro-optim: local references
-            var gtfs = GTFS_RSM;
+            var gtfs = CityTransitData;
             var staticTrips = (gtfs?.StaticData?.Trips) ?? Enumerable.Empty<Trip>();
             var staticStops = (gtfs?.StaticData?.Stops) ?? Enumerable.Empty<Stop>();
             var elencoDettagli = gtfs?.ElencoDettagliVettura ?? Enumerable.Empty<DettagliVettura>();
@@ -746,7 +732,7 @@ namespace AtacFeed
                     else
                     {
                         var agName = lineaObj?.Agency?.Name;
-                        if (string.Equals(agName, "atac", StringComparison.OrdinalIgnoreCase))
+                        if (string.Equals(agName, gtfs?.GestorePrincipale, StringComparison.OrdinalIgnoreCase))
                         {
                             if (r != null && r.Type == GTFS.Entities.Enumerations.RouteTypeExtended.TramService)
                                 tipoMezzo = -1;
@@ -956,12 +942,12 @@ namespace AtacFeed
 
                 var group_RouteType2 = ElencoVetture
                     .Join(
-                        GTFS_RSM.StaticData.Routes,
+                        CityTransitData.StaticData.Routes,
                         outerKeySelector: v => v.RouteId,
                         innerKeySelector: r => r.Id,
                         resultSelector: (v, r) => new { r })
                     .Join(
-                        GTFS_RSM.StaticData.Agencies,
+                        CityTransitData.StaticData.Agencies,
                         o => o.r.AgencyId,
                         a => a.Id,
                         (o, a) => new { a.Name, o.r.Type, a.Id })
@@ -980,30 +966,30 @@ namespace AtacFeed
                 StatisticheAttuali.ServizioRaggruppato = group_RouteType2;
 
 
-                TotaleMatricola = ElencoAggregatoVetture.Select(i => (i.Matricola ?? string.Empty).Trim()).Distinct().Count();
+                TotaleMatricole = ElencoAggregatoVetture.Select(i => (i.Matricola ?? string.Empty).Trim()).Distinct().Count();
                 TotaleIdVettura = ElencoAggregatoVetture.Select(i => i.IdVettura).Distinct().Count();
 
-                TotaleMatricolaAtac = ElencoAggregatoVetture
+                TotaleMatricoleGestorePrincipale = ElencoAggregatoVetture
                     .Where(i => i.TipoMezzoTrasporto == 0 || i.TipoMezzoTrasporto == 1 || i.TipoMezzoTrasporto == 2 || i.TipoMezzoTrasporto == 5 || i.TipoMezzoTrasporto == 6 || i.TipoMezzoTrasporto == -2)
                     .Select(i => (i.Matricola ?? string.Empty).Trim())
                     .Distinct().Count();
 
-                TotaleMatricolaTPL = ElencoAggregatoVetture
+                TotaleMatricoleAltriGestori = ElencoAggregatoVetture
                     .Where(i => i.TipoMezzoTrasporto == 3 || i.TipoMezzoTrasporto == 4 || i.TipoMezzoTrasporto == -3)
                     .Select(i => (i.Matricola ?? string.Empty).Trim())
                     .Distinct().Count();
 
                 // recompute StatisticheAttuali using efficient grouping (reuse ElencoVetture)
-                StatisticheAttuali.RilevatoBusAtac = ElencoVetture.Count(x => x.TipoMezzoTrasporto == 0);
-                StatisticheAttuali.RilevatoTramAtac = ElencoVetture.Count(x => x.TipoMezzoTrasporto == 1);
-                StatisticheAttuali.RilevatoFilobusAtac = ElencoVetture.Count(x => x.TipoMezzoTrasporto == 2);
+                StatisticheAttuali.RilevatoBusGestorePrincipale = ElencoVetture.Count(x => x.TipoMezzoTrasporto == 0);
+                StatisticheAttuali.RilevatoTramGestorePrincipale = ElencoVetture.Count(x => x.TipoMezzoTrasporto == 1);
+                StatisticheAttuali.RilevatoFilobusGestorePrincipale = ElencoVetture.Count(x => x.TipoMezzoTrasporto == 2);
                 StatisticheAttuali.RilevatoMinibusElettrici = ElencoVetture.Count(x => x.TipoMezzoTrasporto == 5);
                 StatisticheAttuali.RilevatoFurgoncini = ElencoVetture.Count(x => x.TipoMezzoTrasporto == 6);
                 StatisticheAttuali.RilevatoFerro = ElencoVetture.Count(x => x.TipoMezzoTrasporto == -1 || x.TipoMezzoTrasporto == 7);
-                StatisticheAttuali.RilevatoAltroAtac = ElencoVetture.Count(x => x.TipoMezzoTrasporto == -2);
-                StatisticheAttuali.RilevatoBusTpl = ElencoVetture.Count(x => x.TipoMezzoTrasporto == 3);
-                StatisticheAttuali.RilevatoPullmanTpl = ElencoVetture.Count(x => x.TipoMezzoTrasporto == 4);
-                StatisticheAttuali.RilevatoAltroTpl = ElencoVetture.Count(x => x.TipoMezzoTrasporto == -3);
+                StatisticheAttuali.RilevatoAltroGestorePrincipale = ElencoVetture.Count(x => x.TipoMezzoTrasporto == -2);
+                StatisticheAttuali.RilevatoBusAltroGestore = ElencoVetture.Count(x => x.TipoMezzoTrasporto == 3);
+                StatisticheAttuali.RilevatoPullmanAltroGestore = ElencoVetture.Count(x => x.TipoMezzoTrasporto == 4);
+                StatisticheAttuali.RilevatoAltroAltroGestore = ElencoVetture.Count(x => x.TipoMezzoTrasporto == -3);
 
                 // 10) Detections comparing to previous list
                 //VettureTolte = ElencoPrecedente.Except(ElencoVetture, new ExtendedVehicleInfoComparer()).ToList();
@@ -1044,12 +1030,12 @@ namespace AtacFeed
                 MonitoraggioVettureGrafico nuovoMonitoraggio = new MonitoraggioVettureGrafico
                 {
                     DateTime = LastDataFeed.GetValueOrDefault(),
-                    Aggregate = TotaleMatricola,
-                    AggregateAtac = TotaleMatricolaAtac,
-                    AggregateTPL = TotaleMatricolaTPL,
+                    Aggregate = TotaleMatricole,
+                    AggregateGestorePrincipale = TotaleMatricoleGestorePrincipale,
+                    AggregateAltriGestori = TotaleMatricoleAltriGestori,
                     Rilevate = busTotale,
-                    Atac = StatisticheAttuali.RilevatoBusAtac + StatisticheAttuali.RilevatoTramAtac + StatisticheAttuali.RilevatoFilobusAtac + StatisticheAttuali.RilevatoMinibusElettrici + StatisticheAttuali.RilevatoFurgoncini + StatisticheAttuali.RilevatoAltroAtac,
-                    TPL = numVettureTPLFeedVehicle,
+                    GestorePrincipale = StatisticheAttuali.RilevatoBusGestorePrincipale + StatisticheAttuali.RilevatoTramGestorePrincipale + StatisticheAttuali.RilevatoFilobusGestorePrincipale + StatisticheAttuali.RilevatoMinibusElettrici + StatisticheAttuali.RilevatoFurgoncini + StatisticheAttuali.RilevatoAltroGestorePrincipale,
+                    AltriGestori = numVettureTPLFeedVehicle,
                     Aggiunte = ElencoPrecedente.Count > 0 ? VettureAggiunte.Count : 0,
                     Tolte = VettureTolte.Count
                 };
@@ -1058,7 +1044,7 @@ namespace AtacFeed
                 // 12) Alerts and sovraffollamento (kept as original logic but using local collections)
                 try
                 {
-                    foreach (var alert in GTFS_RSM.AlertsDaControllare)
+                    foreach (var alert in CityTransitData.AlertsDaControllare)
                     {
                         var regoleAlertApplicabili = alert.RegoleAlert
                             .Where(r => r.Giorno.Contains(((int)LastDataFeed.GetValueOrDefault().DayOfWeek).ToString())
@@ -1171,20 +1157,20 @@ namespace AtacFeed
                 // media ponderata (kept but optimized by avoiding repeated enumeration)
                 if (VettureAggiunte.Count > 0 || VettureTolte.Count > 0 || ElencoPrecedente.Count == 0 || ElencoVetture.Count > 0)
                 {
-                    int campioniNecessari = GTFS_RSM.CriteriMediaPonderata.Sum(x => x.NumeroCampioni);
+                    int campioniNecessari = CityTransitData.CriteriMediaPonderata.Sum(x => x.NumeroCampioni);
                     if (ElencoVettureGrafico.Count >= campioniNecessari)
                     {
-                        PonderateAtac = 0;
-                        PonderateTPL = 0;
+                        PonderateGestorePrincipale = 0;
+                        PonderateAltriGestori = 0;
                         int startIndex = ElencoVettureGrafico.Count;
-                        foreach (var item in GTFS_RSM.CriteriMediaPonderata)
+                        foreach (var item in CityTransitData.CriteriMediaPonderata)
                         {
                             int numeroCampioni = item.NumeroCampioni;
                             startIndex -= numeroCampioni;
 
                             var slice = ElencoVettureGrafico.Skip(startIndex).Take(numeroCampioni);
-                            PonderateAtac += item.Peso / (double)numeroCampioni * slice.Sum(x => x.Atac);
-                            PonderateTPL += item.Peso / (double)numeroCampioni * slice.Sum(x => x.TPL);
+                            PonderateGestorePrincipale += item.Peso / (double)numeroCampioni * slice.Sum(x => x.GestorePrincipale);
+                            PonderateAltriGestori += item.Peso / (double)numeroCampioni * slice.Sum(x => x.AltriGestori);
                         }
                     }
                 }
@@ -1224,12 +1210,12 @@ namespace AtacFeed
                                                 where trip.Vehicle.Trip?.TripId != null
                                                 group trip by trip.Vehicle.Trip.TripId into grp
                                                 where grp.Count() > 1
-                                                select grp.Key)
-                                              .ToList();
+                                                select grp.Key
+                                               ).ToList();
 
         internal void LeggiGTFS(string path)
         {
-            GTFS_RSM = new GTFS_RSM(path);
+            CityTransitData = new CityTransitData(path);
         }
 
         public override void Reset()
@@ -1250,15 +1236,15 @@ namespace AtacFeed
             ViolazioniAlertAttuali = new List<ViolazioneAlert>();
             StatisticheAttuali = new Statistiche();
             ElencoVettureSovraffollate?.Clear();
-            TotaleMatricola = 0;
+            TotaleMatricole = 0;
             TotaleIdVettura = 0;
-            TotaleMatricolaAtac = 0;
-            TotaleMatricolaTPL = 0;
-            PonderateAtac = 0;
-            PonderateTPL = 0;
+            TotaleMatricoleGestorePrincipale = 0;
+            TotaleMatricoleAltriGestori = 0;
+            PonderateGestorePrincipale = 0;
+            PonderateAltriGestori = 0;
             AnomaliaGTFS?.Clear();
             ElencoVettureGrafico?.Clear();
-            foreach (var alert in GTFS_RSM?.AlertsDaControllare ?? new List<AlertDaControllare>())
+            foreach (var alert in CityTransitData?.AlertsDaControllare ?? new List<AlertDaControllare>())
             {
                 alert.ViolazioniAlert?.Clear();
             }

@@ -13,11 +13,12 @@ using System.Linq;
 
 namespace AtacFeed
 {
-    public class GTFS_RSM
+    public class CityTransitData
     {
         public GTFSFeed StaticData { get; private set; }
         public List<LineaAgenzia> ElencoLineaAgenzia { get; private set; }
         public IEnumerable<DettagliVettura> ElencoDettagliVettura { get; private set; }
+        public string GestorePrincipale { get; private set; }
 
         // Configurazioni Csv riutilizzabili per evitare ricreazione ad ogni chiamata
         private static readonly CsvConfiguration CsvConfigSemicolon = new CsvConfiguration(CultureInfo.InvariantCulture)
@@ -44,7 +45,7 @@ namespace AtacFeed
         public List<RegolaMonitoraggio> RegoleMonitoraggio;
         public List<AlertDaControllare> AlertsDaControllare;
 
-        public GTFS_RSM(string pathGTFSStatico, string suffixDettagliVettura = "")
+        public CityTransitData(string pathGTFSStatico, string suffixDettagliVettura = "")
         {
             if (string.IsNullOrWhiteSpace(pathGTFSStatico))
                 throw new ArgumentException(nameof(pathGTFSStatico));
@@ -87,6 +88,13 @@ namespace AtacFeed
 
             // Costruzione efficiente di ElencoLineaAgenzia evitando join LINQ costosi
             ElencoLineaAgenzia = BuildLineaAgenzia(StaticData.Routes, StaticData.Agencies);
+            GestorePrincipale = ElencoLineaAgenzia
+                .Where(item => item.Agency != null && !string.IsNullOrWhiteSpace(item.Agency.Name))
+                .GroupBy(item => item.Agency.Name, StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(group => group.Count())
+                .ThenBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(group => group.Key)
+                .FirstOrDefault();
 
             AlertsDaControllare = new List<AlertDaControllare>();
 

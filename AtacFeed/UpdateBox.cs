@@ -206,6 +206,23 @@ namespace AtacFeed
             }
             return vers;
         }
+
+        public async Task<bool?> IsGTFSUpdateAvailableAsync()
+        {
+            if (string.IsNullOrWhiteSpace(UrlMD5))
+                return null;
+
+            string latestVersion = (await GetLatestGtfsMd5Async()).Trim();
+            if (string.IsNullOrWhiteSpace(latestVersion))
+                return null;
+
+            string localVersionPath = Path.Combine("Config", "GTFS_Static", "gtfs.zip.md5");
+            if (!File.Exists(localVersionPath))
+                return true;
+
+            string actualVersion = File.ReadAllText(localVersionPath).Trim();
+            return !string.Equals(actualVersion, latestVersion, StringComparison.OrdinalIgnoreCase);
+        }
         public async Task<decimal> GetLatestCsvVersionAsync()
         {
             decimal serverConfVersion = 0;
@@ -346,6 +363,11 @@ namespace AtacFeed
             return await DownloadGTFS(clickPerformed, true);
         }
 
+        public Task<bool> DownloadGTFSForMonitoring()
+        {
+            return DownloadGTFS(false, false);
+        }
+
         private async Task<bool> DownloadGTFS(bool clickPerformed, bool downloadVehicleDetails)
         {
             bool esitoDownload = false;
@@ -370,6 +392,7 @@ namespace AtacFeed
                 }
                 File.Copy(localGTFS, Path.GetDirectoryName(localGTFS) + Path.DirectorySeparatorChar + Path.GetFileNameWithoutExtension(localGTFS), true);
                 File.Delete(localGTFS);
+                File.WriteAllText(Path.Combine("Config", "GTFS_Static", "GTFS.source-url"), UrlGTFS);
                 NewGTFSDownloaded = true;
 
                 if (downloadVehicleDetails && !string.IsNullOrWhiteSpace(UrlDettagliVettura))

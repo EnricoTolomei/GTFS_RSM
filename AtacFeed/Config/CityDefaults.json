@@ -18,6 +18,86 @@
     "UrlMD5GTFSStatico": "",
     "UrlDettagliVettura": "https://raw.githubusercontent.com/EnricoTolomei/GTFS_RSM/master/AtacFeed/Config/GTFS_Static/DettagliVettura_Torino.csv",
     "DettagliVettura": true
+  },
+  "New York (1234567S)": {
+    "UrlVehicle": "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct-v2%2Fgtfs",
+    "UrlTrip": "",
+    "UrlAlert": "",
+    "UrlVehicleRiserva": "",
+    "UrlGTFSStatico": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_supplemented.zip",
+    "UrlMD5GTFSStatico": "",
+    "UrlDettagliVettura": "",
+    "DettagliVettura": false
+  },
+  "New York (ACE)": {
+    "UrlVehicle": "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct-v2%2Fgtfs-ace",
+    "UrlTrip": "",
+    "UrlAlert": "",
+    "UrlVehicleRiserva": "",
+    "UrlGTFSStatico": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_supplemented.zip",
+    "UrlMD5GTFSStatico": "",
+    "UrlDettagliVettura": "",
+    "DettagliVettura": false
+  },
+  "New York (BDFM)": {
+    "UrlVehicle": "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct-v2%2Fgtfs-bdfm",
+    "UrlTrip": "",
+    "UrlAlert": "",
+    "UrlVehicleRiserva": "",
+    "UrlGTFSStatico": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_supplemented.zip",
+    "UrlMD5GTFSStatico": "",
+    "UrlDettagliVettura": "",
+    "DettagliVettura": false
+  },
+  "New York (G)": {
+    "UrlVehicle": "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct-v2%2Fgtfs-g",
+    "UrlTrip": "",
+    "UrlAlert": "",
+    "UrlVehicleRiserva": "",
+    "UrlGTFSStatico": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_supplemented.zip",
+    "UrlMD5GTFSStatico": "",
+    "UrlDettagliVettura": "",
+    "DettagliVettura": false
+  },
+  "New York (JZ)": {
+    "UrlVehicle": "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct-v2%2Fgtfs-jz",
+    "UrlTrip": "",
+    "UrlAlert": "",
+    "UrlVehicleRiserva": "",
+    "UrlGTFSStatico": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_supplemented.zip",
+    "UrlMD5GTFSStatico": "",
+    "UrlDettagliVettura": "",
+    "DettagliVettura": false
+  },
+  "New York (NQRW)": {
+    "UrlVehicle": "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct-v2%2Fgtfs-nqrw",
+    "UrlTrip": "",
+    "UrlAlert": "",
+    "UrlVehicleRiserva": "",
+    "UrlGTFSStatico": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_supplemented.zip",
+    "UrlMD5GTFSStatico": "",
+    "UrlDettagliVettura": "",
+    "DettagliVettura": false
+  },
+  "New York (L)": {
+    "UrlVehicle": "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct-v2%2Fgtfs-l",
+    "UrlTrip": "",
+    "UrlAlert": "",
+    "UrlVehicleRiserva": "",
+    "UrlGTFSStatico": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_supplemented.zip",
+    "UrlMD5GTFSStatico": "",
+    "UrlDettagliVettura": "",
+    "DettagliVettura": false
+  },
+  "New York (SIR)": {
+    "UrlVehicle": "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct-v2%2Fgtfs-sir",
+    "UrlTrip": "",
+    "UrlAlert": "",
+    "UrlVehicleRiserva": "",
+    "UrlGTFSStatico": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_supplemented.zip",
+    "UrlMD5GTFSStatico": "",
+    "UrlDettagliVettura": "",
+    "DettagliVettura": false
   }
   //"Oslo": {
   //  "UrlVehicle": "https://api.entur.io/realtime/v1/gtfs-rt/vehicle-positions?datasource=RUT",

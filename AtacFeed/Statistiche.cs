@@ -5,16 +5,16 @@ namespace AtacFeed
 {
     public class Statistiche
     {
-        public int RilevatoBusAtac { get; set; }
-        public int RilevatoTramAtac { get; set; }
-        public int RilevatoFilobusAtac { get; set; }
+        public int RilevatoBusGestorePrincipale { get; set; }
+        public int RilevatoTramGestorePrincipale { get; set; }
+        public int RilevatoFilobusGestorePrincipale { get; set; }
         public int RilevatoMinibusElettrici { get; set; }
         public int RilevatoFurgoncini { get; set; }
         public int RilevatoFerro { get; set; }
-        public int RilevatoAltroAtac { get; set; }
-        public int RilevatoBusTpl { get; set; }
-        public int RilevatoPullmanTpl { get; set; }
-        public int RilevatoAltroTpl { get; set; }
+        public int RilevatoAltroGestorePrincipale { get; set; }
+        public int RilevatoBusAltroGestore { get; set; }
+        public int RilevatoPullmanAltroGestore { get; set; }
+        public int RilevatoAltroAltroGestore { get; set; }
         public List<ServizioRaggruppato> ServizioRaggruppato { get; set; }
     }
     public class ServizioRaggruppato

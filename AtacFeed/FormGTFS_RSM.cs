@@ -834,13 +834,26 @@ namespace AtacFeed
         {
             textBox1.AppendText($"Operazioni preliminari in corso....{Environment.NewLine}");
 
-            if (!_feedManager.ValidateStaticConfiguration(staticGtfsUrl, out string errorMessage))
+            bool configurationIsValid = _feedManager.ValidateStaticConfiguration(staticGtfsUrl, out string errorMessage);
+            UpdateBox.UrlGTFS = staticGtfsUrl;
+            UpdateBox.UrlMD5 = urlMD5_GTFS_Statico.Text.Trim();
+            bool? updateAvailable = await UpdateBox.IsGTFSUpdateAvailableAsync();
+
+            if (!configurationIsValid || updateAvailable == true)
             {
-                textBox1.AppendText($"GTFS statico mancante o non coerente. Download del GTFS della città selezionata in corso....{Environment.NewLine}");
-                UpdateBox.UrlGTFS = staticGtfsUrl;
+                if (!configurationIsValid)
+                {
+                    textBox1.AppendText($"GTFS statico mancante o non coerente. Download del GTFS della città selezionata in corso....{Environment.NewLine}");
+                }
+                else
+                {
+                    textBox1.AppendText($"È disponibile una versione più recente del GTFS. Download dell'ultima versione in corso....{Environment.NewLine}");
+                }
+
                 if (!await UpdateBox.DownloadGTFSForMonitoring())
                 {
-                    textBox1.AppendText($"Download del GTFS non riuscito: {errorMessage}{Environment.NewLine}Monitoraggio non avviato.{Environment.NewLine}");
+                    string downloadError = configurationIsValid ? "" : $": {errorMessage}";
+                    textBox1.AppendText($"Download del GTFS non riuscito{downloadError}{Environment.NewLine}Monitoraggio non avviato.{Environment.NewLine}");
                     return false;
                 }
 
@@ -867,40 +880,6 @@ namespace AtacFeed
                 }
             }
 
-            UpdateBox.UrlGTFS = staticGtfsUrl;
-            UpdateBox.UrlMD5 = urlMD5_GTFS_Statico.Text.Trim();
-            bool? updateAvailable = await UpdateBox.IsGTFSUpdateAvailableAsync();
-            if (updateAvailable == true)
-            {
-                textBox1.AppendText($"È disponibile una versione più recente del GTFS. Download dell'ultima versione in corso....{Environment.NewLine}");
-                if (!await UpdateBox.DownloadGTFSForMonitoring())
-                {
-                    textBox1.AppendText($"Download del GTFS non riuscito. Monitoraggio non avviato.{Environment.NewLine}");
-                    return false;
-                }
-
-                try
-                {
-                    string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
-                    FeedConfigurationDto configuration = _feedManager.ReloadStaticConfiguration(
-                        checkDettagliVettura.Checked ? detailsCity : "");
-                    AggiornaStatisticheGtfsStatico(configuration);
-                    UpdateBox.NewGTFSDownloaded = false;
-                    ApplicaRegoleMonitoraggio(configuration);
-                    ApplicaRegoleAlert(configuration);
-                }
-                catch (Exception ex)
-                {
-                    textBox1.AppendText($"Il GTFS scaricato non è valido: {ex.Message}{Environment.NewLine}Monitoraggio non avviato.{Environment.NewLine}");
-                    return false;
-                }
-
-                if (!_feedManager.ValidateStaticConfiguration(staticGtfsUrl, out errorMessage))
-                {
-                    textBox1.AppendText($"Il GTFS scaricato non è valido: {errorMessage}{Environment.NewLine}");
-                    return false;
-                }
-            }
             else if (!updateAvailable.HasValue && !string.IsNullOrWhiteSpace(UpdateBox.UrlMD5))
             {
                 textBox1.AppendText($"Impossibile verificare l'aggiornamento del GTFS. Si procede con la versione locale coerente.{Environment.NewLine}");

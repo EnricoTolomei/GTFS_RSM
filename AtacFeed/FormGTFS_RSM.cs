@@ -1,6 +1,7 @@
 using AtacFeed.Properties;
 using FastMember;
 using Newtonsoft.Json;
+using Octokit;
 using ScottPlot;
 using System;
 using System.Collections.Generic;
@@ -115,34 +116,15 @@ namespace AtacFeed
                 isApplyingCityDefaults = false;
             }
 
-            UpdateBox.UrlGTFS = urlGTFS_Statico.Text;
-            UpdateBox.UrlMD5 = urlMD5_GTFS_Statico.Text;
             UpdateCityVehicleDetailsDownloadSettings();
         }
         private void UpdateCityVehicleDetailsDownloadSettings()
         {
             string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
             bool isPersonalizzato = string.Equals(detailsCity, "Personalizzato", StringComparison.OrdinalIgnoreCase);
-            UpdateBox.CityName = isPersonalizzato ? null : detailsCity;
             buttonCaricaDettagliPersonalizzati.Enabled = isPersonalizzato && checkDettagliVettura.Checked;
             checkDettagliVettura.Enabled = comboCittaCsvFlotta.Items.Count > 0;
             comboCittaCsvFlotta.Enabled = checkDettagliVettura.Checked && comboCittaCsvFlotta.Items.Count > 0;
-
-            if (string.Equals(detailsCity, "Personalizzato", StringComparison.OrdinalIgnoreCase))
-            {
-                UpdateBox.UrlDettagliVettura = null;
-                return;
-            }
-
-            if (!checkDettagliVettura.Checked ||
-                string.IsNullOrWhiteSpace(detailsCity) ||
-                !cityDefaults.TryGetValue(detailsCity, out var defaults))
-            {
-                UpdateBox.UrlDettagliVettura = null;
-                return;
-            }
-
-            UpdateBox.UrlDettagliVettura = defaults.UrlDettagliVettura;
         }
         private void SetProviderToCustom()
         {
@@ -329,7 +311,6 @@ namespace AtacFeed
         private bool _operazioniPreliminariInCorso;
         // Sostituiti i due manager con la facade
         private readonly FeedGTFSManager _feedManager = new FeedGTFSManager();
-        private readonly UpdateBox UpdateBox = new UpdateBox();
         public FormGTFS_RSM()
         {            
             InitializeComponent();
@@ -704,13 +685,6 @@ namespace AtacFeed
                 string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
                 configuration = _feedManager.ReloadStaticConfiguration(checkDettagliVettura.Checked ? detailsCity : "");
                 AggiornaStatisticheGtfsStatico(configuration);
-                UpdateBox.NewCSVDownloaded = false;
-                UpdateBox.NewGTFSDownloaded = false;
-                ApplicaRegoleMonitoraggio(configuration);
-            }
-            else if (UpdateBox.NewCSVDownloaded || UpdateBox.NewGTFSDownloaded)
-            {
-                configuration = LeggiFileConfigurazione();
                 ApplicaRegoleMonitoraggio(configuration);
             }
             else
@@ -835,26 +809,37 @@ namespace AtacFeed
             textBox1.AppendText($"Operazioni preliminari in corso....{Environment.NewLine}");
 
             bool configurationIsValid = _feedManager.ValidateStaticConfiguration(staticGtfsUrl, out string errorMessage);
-            UpdateBox.UrlGTFS = staticGtfsUrl;
-            UpdateBox.UrlMD5 = urlMD5_GTFS_Statico.Text.Trim();
-            bool? updateAvailable = await UpdateBox.IsGTFSUpdateAvailableAsync();
-
-            if (!configurationIsValid || updateAvailable == true)
+            if (!configurationIsValid)
             {
-                if (!configurationIsValid)
-                {
-                    textBox1.AppendText($"GTFS statico mancante o non coerente. Download del GTFS della città selezionata in corso....{Environment.NewLine}");
-                }
-                else
-                {
-                    textBox1.AppendText($"È disponibile una versione più recente del GTFS. Download dell'ultima versione in corso....{Environment.NewLine}");
-                }
+                textBox1.AppendText($"GTFS statico mancante o non coerente. Download del GTFS della città selezionata in corso....{Environment.NewLine}");
+            }
 
-                if (!await UpdateBox.DownloadGTFSForMonitoring())
+            StaticGtfsPreparationResult preparation;
+            try
+            {
+                preparation = await _feedManager.EnsureStaticGtfsCurrentAsync(
+                    staticGtfsUrl,
+                    urlMD5_GTFS_Statico.Text.Trim(),
+                    forceDownload: !configurationIsValid);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Download del GTFS statico non riuscito");
+                string downloadError = configurationIsValid ? ex.Message : $"{errorMessage} - {ex.Message}";
+                textBox1.AppendText($"Download del GTFS non riuscito: {downloadError}{Environment.NewLine}Monitoraggio non avviato.{Environment.NewLine}");
+                return false;
+            }
+
+            if (preparation.UpdateCheckError != null)
+            {
+                textBox1.AppendText($"Impossibile verificare l'aggiornamento del GTFS ({preparation.UpdateCheckError}).{Environment.NewLine}");
+            }
+
+            if (preparation.Downloaded)
+            {
+                if (configurationIsValid)
                 {
-                    string downloadError = configurationIsValid ? "" : $": {errorMessage}";
-                    textBox1.AppendText($"Download del GTFS non riuscito{downloadError}{Environment.NewLine}Monitoraggio non avviato.{Environment.NewLine}");
-                    return false;
+                    textBox1.AppendText($"È disponibile una versione più recente del GTFS. Download completato.{Environment.NewLine}");
                 }
 
                 try
@@ -863,7 +848,6 @@ namespace AtacFeed
                     FeedConfigurationDto configuration = _feedManager.ReloadStaticConfiguration(
                         checkDettagliVettura.Checked ? detailsCity : "");
                     AggiornaStatisticheGtfsStatico(configuration);
-                    UpdateBox.NewGTFSDownloaded = false;
                     ApplicaRegoleMonitoraggio(configuration);
                     ApplicaRegoleAlert(configuration);
                 }
@@ -879,14 +863,17 @@ namespace AtacFeed
                     return false;
                 }
             }
-
-            else if (!updateAvailable.HasValue && !string.IsNullOrWhiteSpace(UpdateBox.UrlMD5))
-            {
-                textBox1.AppendText($"Impossibile verificare l'aggiornamento del GTFS. Si procede con la versione locale coerente.{Environment.NewLine}");
-            }
-            else if (!updateAvailable.HasValue)
+            else if (!preparation.UpdateAvailable.HasValue && string.IsNullOrWhiteSpace(urlMD5_GTFS_Statico.Text))
             {
                 textBox1.AppendText($"Aggiornamento GTFS non verificabile: URL MD5 non configurato. Si procede con il GTFS coerente disponibile.{Environment.NewLine}");
+            }
+            else if (preparation.UpdateAvailable == false)
+            {
+                textBox1.AppendText($"GTFS statico già aggiornato. Si procede con la versione locale coerente.{Environment.NewLine}");
+            }
+            else if (!preparation.UpdateAvailable.HasValue)
+            {
+                textBox1.AppendText($"Aggiornamento GTFS non verificabile. Si procede con la versione locale coerente.{Environment.NewLine}");
             }
 
             if (_currentConfiguration == null)
@@ -1008,8 +995,6 @@ namespace AtacFeed
             #region Load default settings
             urlGTFS_Statico.Text = Properties.Settings.Default.UrlGTFS_Statico;
             urlMD5_GTFS_Statico.Text = Properties.Settings.Default.UrlMD5_GTFS_Statico;
-            UpdateBox.UrlGTFS = urlGTFS_Statico.Text;
-            UpdateBox.UrlMD5 = urlMD5_GTFS_Statico.Text;
             urlVehicle.Text = Properties.Settings.Default.UrlVehicle;
             urlTrip.Text = Properties.Settings.Default.UrlTrip;
             urlAlert.Text = Properties.Settings.Default.UrlAlert;
@@ -1064,11 +1049,6 @@ namespace AtacFeed
             string detailsCity = comboCittaCsvFlotta.SelectedItem?.ToString();
             FeedConfigurationDto configuration = _feedManager.LoadConfiguration(
                 suffixDettagliVettura: checkDettagliVettura.Checked ? detailsCity : "");
-            UpdateBox.ExistNewerGTFS = false;
-            UpdateBox.ExistNewerCSV = false;
-            UpdateBox.ExistNewerVersion = false;
-            UpdateBox.NewCSVDownloaded = false;
-            UpdateBox.NewGTFSDownloaded = false;
 
             AggiornaStatisticheGtfsStatico(configuration);
 
@@ -1490,13 +1470,47 @@ namespace AtacFeed
             }
         }
 
-        private void Button1_Click(object sender, EventArgs e)
+        private async void Button1_Click(object sender, EventArgs e)
         {
-            UpdateBox.Check(true);
-            var result = UpdateBox.ShowDialog();
-            if (result == DialogResult.Yes)
+            buttonVerificaAggiornamenti.Enabled = false;
+            textBox1.AppendText($"Verifica aggiornamenti del programma in corso...{Environment.NewLine}");
+
+            try
             {
-                RestartFile();
+                var github = new GitHubClient(new ProductHeaderValue("GTFS_RSM"));
+                Release release = await github.Repository.Release.GetLatest("EnricoTolomei", "GTFS_RSM");
+                string versionTag = release?.TagName?.Trim();
+                if (string.IsNullOrWhiteSpace(versionTag))
+                    throw new InvalidDataException("La release GitHub non contiene un tag di versione.");
+
+                if (versionTag.StartsWith("v_", StringComparison.OrdinalIgnoreCase))
+                    versionTag = versionTag.Substring(2);
+                else if (versionTag.StartsWith("v", StringComparison.OrdinalIgnoreCase))
+                    versionTag = versionTag.Substring(1);
+
+                if (!System.Version.TryParse(versionTag, out System.Version latestVersion))
+                    throw new InvalidDataException($"Tag di versione GitHub non valido: {release.TagName}");
+
+                System.Version currentVersion = Assembly.GetExecutingAssembly().GetName().Version;
+                if (currentVersion < latestVersion)
+                {
+                    textBox1.AppendText($"È disponibile la versione {latestVersion} (versione installata: {currentVersion}).{Environment.NewLine}");
+                    if (!string.IsNullOrWhiteSpace(release.HtmlUrl))
+                        textBox1.AppendText($"Release: {release.HtmlUrl}{Environment.NewLine}");
+                }
+                else
+                {
+                    textBox1.AppendText($"Il programma è aggiornato (versione {currentVersion}).{Environment.NewLine}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Verifica aggiornamenti del programma non riuscita");
+                textBox1.AppendText($"Verifica aggiornamenti non riuscita: {ex.Message}{Environment.NewLine}");
+            }
+            finally
+            {
+                buttonVerificaAggiornamenti.Enabled = true;
             }
         }
 
@@ -1534,7 +1548,6 @@ namespace AtacFeed
             textBox4.Clear();
             imgUrl1.Image = null;
             imgUrl2.Image = null;
-            UpdateBox.ResetUI();
 
             buttonVerificaAggiornamenti.Image = Resources.available_updates_16;
             Refresh();
@@ -1565,33 +1578,18 @@ namespace AtacFeed
         private void InvalidateUpdateStatus()
         {
             _validatedStaticGtfsUrl = null;
-            UpdateBox.ExistNewerGTFS = false;
-            UpdateBox.ExistNewerCSV = false;
-            UpdateBox.ExistNewerVersion = false;
-            UpdateBox.NewCSVDownloaded = false;
-            UpdateBox.NewGTFSDownloaded = false;
         }
-        
+
         private void UrlMD5_GTFS_Statico_TextChanged(object sender, EventArgs e)
         {
             SetProviderToCustom();
-            string oldUrlMD5 = UpdateBox.UrlMD5;
-            UpdateBox.UrlMD5 = urlMD5_GTFS_Statico.Text;
-            if (!string.Equals(oldUrlMD5, UpdateBox.UrlMD5, StringComparison.OrdinalIgnoreCase))
-            {
-                InvalidateUpdateStatus();
-            }
+            InvalidateUpdateStatus();
         }
 
         private void UrlGTFS_Statico_TextChanged(object sender, EventArgs e)
         {
             SetProviderToCustom();
-            string oldUrlGTFS = UpdateBox.UrlGTFS;
-            UpdateBox.UrlGTFS = urlGTFS_Statico.Text;
-            if (!string.Equals(oldUrlGTFS, UpdateBox.UrlGTFS, StringComparison.OrdinalIgnoreCase))
-            {
-                InvalidateUpdateStatus();
-            }
+            InvalidateUpdateStatus();
         }
 
         private void CheckDettagliVettura_CheckedChanged(object sender, EventArgs e)

@@ -13,10 +13,25 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Net.Http;
 using static AtacFeed.TransitRealtime;
 
 namespace AtacFeed
 {
+    public sealed class StaticGtfsPreparationResult
+    {
+        public bool Downloaded { get; private set; }
+        public bool? UpdateAvailable { get; private set; }
+        public string UpdateCheckError { get; private set; }
+
+        internal StaticGtfsPreparationResult(bool downloaded, bool? updateAvailable, string updateCheckError)
+        {
+            Downloaded = downloaded;
+            UpdateAvailable = updateAvailable;
+            UpdateCheckError = updateCheckError;
+        }
+    }
+
     /// <summary>
     /// Facade per orchestrare FeedVehicleManager e FeedAlertManager.
     /// Progettata per .NET Framework 4.8 / C# 7.3: API sincrone dei manager vengono eseguite in Task.Run per non bloccare la UI.
@@ -24,6 +39,7 @@ namespace AtacFeed
     /// </summary>
     public class FeedGTFSManager : IDisposable
     {
+        private static readonly HttpClient HttpClient = new HttpClient();
         private readonly object _sync = new object();
         private CancellationTokenSource _cts;
         private Task _pollingTask;
@@ -386,6 +402,103 @@ namespace AtacFeed
 
             errorMessage = null;
             return true;
+        }
+
+        public async Task<StaticGtfsPreparationResult> EnsureStaticGtfsCurrentAsync(
+            string gtfsUrl, string checksumUrl, bool forceDownload)
+        {
+            string staticDirectory = Path.Combine("Config", "GTFS_Static");
+            string archivePath = Path.Combine(staticDirectory, "GTFS.zip");
+            string checksumPath = Path.Combine(staticDirectory, "gtfs.zip.md5");
+            string sourcePath = Path.Combine(staticDirectory, "GTFS.source-url");
+            string latestChecksum = null;
+            string updateCheckError = null;
+            bool? updateAvailable = null;
+
+            if (!string.IsNullOrWhiteSpace(checksumUrl))
+            {
+                try
+                {
+                    latestChecksum = (await HttpClient.GetStringAsync(checksumUrl)).Trim();
+                    if (string.IsNullOrWhiteSpace(latestChecksum))
+                        throw new InvalidDataException("Il server ha restituito un checksum GTFS vuoto.");
+
+                    updateAvailable = !File.Exists(checksumPath) ||
+                        !string.Equals(File.ReadAllText(checksumPath).Trim(), latestChecksum, StringComparison.OrdinalIgnoreCase);
+                }
+                catch (Exception ex)
+                {
+                    latestChecksum = null;
+                    updateCheckError = ex.Message;
+                    Log.Warning(ex, "Impossibile verificare l'aggiornamento del GTFS statico");
+                }
+            }
+
+            if (!forceDownload && updateAvailable != true)
+                return new StaticGtfsPreparationResult(false, updateAvailable, updateCheckError);
+
+            if (string.IsNullOrWhiteSpace(gtfsUrl))
+                throw new ArgumentException("URL del GTFS statico non configurato.", nameof(gtfsUrl));
+
+            Directory.CreateDirectory(staticDirectory);
+            string temporaryArchivePath = archivePath + ".new";
+            string temporaryChecksumPath = checksumPath + ".new";
+            string temporarySourcePath = sourcePath + ".new";
+
+            try
+            {
+                await DownloadFileAsync(gtfsUrl, temporaryArchivePath);
+                if (latestChecksum != null)
+                    File.WriteAllText(temporaryChecksumPath, latestChecksum);
+                File.WriteAllText(temporarySourcePath, gtfsUrl);
+
+                ReplaceFile(temporaryArchivePath, archivePath);
+                if (latestChecksum != null)
+                    ReplaceFile(temporaryChecksumPath, checksumPath);
+                ReplaceFile(temporarySourcePath, sourcePath);
+
+                return new StaticGtfsPreparationResult(true, updateAvailable, updateCheckError);
+            }
+            finally
+            {
+                DeleteTemporaryFile(temporaryArchivePath);
+                DeleteTemporaryFile(temporaryChecksumPath);
+                DeleteTemporaryFile(temporarySourcePath);
+            }
+        }
+
+        private static async Task DownloadFileAsync(string url, string destinationPath)
+        {
+            using (HttpResponseMessage response = await HttpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
+            {
+                response.EnsureSuccessStatusCode();
+                using (Stream input = await response.Content.ReadAsStreamAsync())
+                using (var output = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true))
+                {
+                    await input.CopyToAsync(output);
+                }
+            }
+        }
+
+        private static void ReplaceFile(string temporaryPath, string destinationPath)
+        {
+            if (File.Exists(destinationPath))
+                File.Replace(temporaryPath, destinationPath, null);
+            else
+                File.Move(temporaryPath, destinationPath);
+        }
+
+        private static void DeleteTemporaryFile(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Impossibile rimuovere il file temporaneo {Path}", path);
+            }
         }
 
         /// <summary>

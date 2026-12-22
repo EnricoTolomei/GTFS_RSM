@@ -209,12 +209,6 @@
     <Compile Include="Statistiche.cs" />
     <Compile Include="TransitRealtime.cs" />
     <Compile Include="RunTimeValueAlert.cs" />
-    <Compile Include="UpdateBox.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="UpdateBox.Designer.cs">
-      <DependentUpon>UpdateBox.cs</DependentUpon>
-    </Compile>
     <Compile Include="ViolazioneAlert.cs" />
     <Compile Include="LineaMonitorata.cs" />
     <Compile Include="MonitoraggioVettureGrafico.cs" />
@@ -230,9 +224,6 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <SubType>Designer</SubType>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <EmbeddedResource Include="UpdateBox.resx">
-      <DependentUpon>UpdateBox.cs</DependentUpon>
     </EmbeddedResource>
     <None Include="AtacFeed_TemporaryKey.pfx" />
     <None Include="Config\CityDefaults.json">
